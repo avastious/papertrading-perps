@@ -160,6 +160,17 @@ export const SETS = {
     for (const [x, z, h] of [[-8, -5, 3.4], [-5, -5.6, 4.6], [5.5, -5.4, 4.0], [8.5, -5, 3.0]]) box(scene, { w: 2.2, h, d: 1.4, color: '#c9a36b', x, z });
     return { signs };
   },
+  // Boardroom: long table, windows, the CEO chair at the head
+  board: (scene, o = {}) => {
+    scene.background = new THREE.Color('#e9e3d6');
+    floor(scene, '#7a6a5a', '#736352');
+    box(scene, { w: 48, h: 11, d: 0.3, color: '#d9cfbd', z: -7.2, outline: 0 });
+    skyline(scene, { sky: o.sky || 'dusk', seed: 21, w: 26 });
+    box(scene, { w: 12, h: 1.25, d: 2.2, color: '#6b4a32', x: 0, z: -1.2 });                 // the long table
+    box(scene, { w: 12.3, h: 0.12, d: 2.5, color: '#8a6244', x: 0, y: 1.25, z: -1.2 });
+    const signs = { sign: sign(scene, { text: o.sign || 'BOARD OF DIRECTORS', x: 0, y: 9.4, color: '#e9b949' }) };
+    return { signs };
+  },
   // Plain studio for title and quote cards
   card: (scene, o = {}) => {
     scene.background = new THREE.Color(o.bg || '#2a2533');

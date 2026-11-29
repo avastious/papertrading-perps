@@ -76,7 +76,17 @@
     hair: { type: 'bun', color: '#7a2b36' }, face: { eyeDX: 30, eyeY: 2, eyeRx: 14, eyeRy: 18, mouthY: 42, blush: '#e0707a', browColor: '#5a1f2b' },
     body: { shape: 'trap', torsoW: 104, hipW: 92, torsoH: 132, color: '#e9b949', color2: '#c99a2e', outfit: 'cardigan', radius: 28 },
     arms: { len: 124, w: 24, color: '#e9b949', hand: '#e8b98f' }, legs: { len: 150, w: 28, color: '#3b3f4a', shoe: '#1d1a24', shoeLen: 46, shoeH: 22 }, prop: 'phone' };
-  if (typeof module !== 'undefined') 0;
+  // ---- real people (public figures), drawn neutrally and always name-tagged on screen; only documented moments ----
+  const person = (name, role, skin, hair, hairC, body, extra = {}) => ({ name, role, skin, head: { r: 82, sx: 0.98, sy: 1, neck: 10 },
+    hair: { type: hair, color: hairC }, face: { eyeDX: 30, eyeY: 2, eyeRx: 13, eyeRy: 16, mouthY: 44, nose: true, browColor: hairC, browW: 7, ...(extra.face || {}) },
+    body: { shape: 'trap', torsoW: 112, hipW: 100, torsoH: 136, radius: 28, ...body },
+    arms: { len: 126, w: 25, color: body.color, hand: skin, cuff: extra.cuff }, legs: { len: 150, w: 29, color: extra.legs || '#26272e', shoe: extra.shoe || '#1d1a24', shoeLen: 48, shoeH: 22 }, prop: 'none' });
+  CAST.huang = person('Jensen Huang', 'Nvidia co-founder and CEO.', '#e6b98f', 'short', '#2b2622', { color: '#1d1a24', outfit: 'leather' }, { legs: '#2b2f3a' });
+  CAST.kress = person('Colette Kress', 'Nvidia CFO; interim CEO for 11 days.', '#f0c9a8', 'bob', '#c9a36b', { color: '#3b3f4a', outfit: 'suit', tie: '#f4ecd8' }, { face: { blush: '#e0707a' } });
+  CAST.jones = person('Harvey Jones', "Chair of Nvidia's board.", '#efc9a6', 'fringe', '#d8d2c6', { color: '#2c3e66', outfit: 'suit', tie: '#8e2b3a' }, { cuff: '#ffffff' });
+  CAST.trump = person('Donald Trump', 'US President.', '#f0b78a', 'swept', '#e9c46a', { color: '#1f2a44', outfit: 'suit', tie: '#d9483b', tieLong: true, pin: '#2c6fbe', torsoW: 130, hipW: 124 }, { cuff: '#ffffff' });
+  CAST.jeffries = person('Hakeem Jeffries', 'House Minority Leader.', '#8a5a3c', 'short', '#1d1a24', { color: '#26272e', outfit: 'suit', tie: '#2c6fbe' }, { cuff: '#ffffff' });
+  CAST.blanche = person('Todd Blanche', 'US Attorney General.', '#efc9a6', 'short', '#4a3428', { color: '#3b3f4a', outfit: 'suit', tie: '#5d6a7e' }, { cuff: '#ffffff' });
   // Recolour any cast member into a background person: variant('sam', { body: { color: '#..' } })
   CAST.variant = (base, over) => {
     const c = JSON.parse(JSON.stringify(CAST[base]));

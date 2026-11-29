@@ -1,0 +1,652 @@
+[
+{
+"n": 1,
+"line": "Sunday the twenty-third of November, 2026. In a quiet boardroom, a chair that sat empty for eleven days is pushed back to the table.",
+"words": 24,
+"picture": "The empty CEO chair, black jacket on its back, rolls up to the head of the table.",
+"set": "BOARD",
+"text": "Sun 23 Nov 2026",
+"flag": "FACT",
+"frames": 379
+},
+{
+"n": 2,
+"line": "Nvidia's board has just voted, unanimously, to reinstate Jensen Huang as president, chief executive and director, effective immediately.",
+"words": 18,
+"picture": "Directors raise their hands one by one. A gavel lands.",
+"set": "BOARD",
+"text": "Vote: unanimous",
+"flag": "FACT",
+"frames": 301
+},
+{
+"n": 3,
+"line": "Six days earlier, the same board had said it did not intend to bring him back at all.",
+"words": 18,
+"picture": "A flashback card: 17 Nov, a speech bubble crossed out.",
+"set": "CARD",
+"text": "17 Nov: \"does not intend to reinstate\"",
+"flag": "REPORTED",
+"frames": 301
+},
+{
+"n": 4,
+"line": "Shares of the world's most valuable chip company jumped on the news, by more than thirty percent according to CNN.",
+"words": 20,
+"picture": "Bigsby's screen: a green line rockets upward.",
+"set": "TRADE",
+"text": "+30%? (CNN)",
+"flag": "REPORTED (one outlet; check the final figure)",
+"frames": 327
+},
+{
+"n": 5,
+"line": "The investigation that started it all had not finished. The board said it would carry on to its conclusion.",
+"words": 19,
+"picture": "A thick folder marked INVESTIGATION, still open, sits beside the chair.",
+"set": "BOARD",
+"text": "Investigation: ongoing",
+"flag": "FACT",
+"frames": 314
+},
+{
+"n": 6,
+"line": "So how does a company lose its founder, refuse to take him back, and reverse itself in eleven days?",
+"words": 19,
+"picture": "Title card over the empty chair.",
+"set": "CARD",
+"text": "11 DAYS",
+"flag": "ANALYSIS",
+"frames": 314
+},
+{
+"n": 7,
+"line": "To understand the shock, start with what Huang meant to Nvidia: he co-founded it in 1993 and ran it ever since.",
+"words": 21,
+"picture": "Chip the GPU mascot unrolls a long scroll of years.",
+"set": "CARD",
+"text": "1993",
+"flag": "GENERAL (well documented)",
+"frames": 340
+},
+{
+"n": 8,
+"line": "Nvidia had become far more than a graphics company. Its chips power much of the world's artificial intelligence.",
+"words": 18,
+"picture": "Chip stands proudly in front of a wall of servers.",
+"set": "CARD",
+"text": "",
+"flag": "GENERAL",
+"frames": 301
+},
+{
+"n": 9,
+"line": "Investors treated the founder and the company as almost the same thing. His black leather jacket became a symbol.",
+"words": 19,
+"picture": "The jacket on its hanger glows under a spotlight.",
+"set": "BOARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 314
+},
+{
+"n": 10,
+"line": "A company that leans that hard on one person is exposed when that person is suddenly in trouble.",
+"words": 18,
+"picture": "The chair wobbles on one leg.",
+"set": "BOARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 301
+},
+{
+"n": 11,
+"line": "On the eighth of November, according to CNN, the board opened an independent investigation involving its chief executive.",
+"words": 18,
+"picture": "Directors close the boardroom door. A sign flips to PRIVATE.",
+"set": "BOARD",
+"text": "8 Nov",
+"flag": "REPORTED",
+"frames": 301
+},
+{
+"n": 12,
+"line": "Word got out. Nvidia shares fell about five percent as the inquiry became public, according to market reports.",
+"words": 18,
+"picture": "Bigsby's screen: a red line dips.",
+"set": "TRADE",
+"text": "\u22125%",
+"flag": "REPORTED",
+"frames": 301
+},
+{
+"n": 13,
+"line": "Nobody outside the room yet knew what the investigation was about.",
+"words": 11,
+"picture": "Rita the reporter presses her ear to the boardroom door.",
+"set": "NEWS",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 209
+},
+{
+"n": 14,
+"line": "Then the New York Times published its story, and the details landed all at once.",
+"words": 15,
+"picture": "Newspaper slaps onto Rita's desk (generic masthead).",
+"set": "NEWS",
+"text": "",
+"flag": "REPORTED",
+"frames": 262
+},
+{
+"n": 15,
+"line": "The reports described extramarital affairs. Outlets differed on how many: Variety said several, the Washington Post cited two.",
+"words": 18,
+"picture": "Two newspapers side by side, headlines blurred.",
+"set": "NEWS",
+"text": "Sources disagree",
+"flag": "REPORTED (outlets differ)",
+"frames": 301
+},
+{
+"n": 16,
+"line": "One allegation was far more serious than a personal scandal. It touched national security.",
+"words": 14,
+"picture": "A red DOSSIER envelope slides across the desk.",
+"set": "NEWS",
+"text": "",
+"flag": "REPORTED",
+"frames": 249
+},
+{
+"n": 17,
+"line": "The Times reported that one woman, a Chinese tech executive, had been recruited by China's Ministry of State Security.",
+"words": 19,
+"picture": "A shadowy silhouette card, no face, labelled ALLEGED.",
+"set": "CARD",
+"text": "ALLEGED",
+"flag": "ALLEGED (reported by the New York Times)",
+"frames": 314
+},
+{
+"n": 18,
+"line": "The reported aim was to learn more about Nvidia's AI chips, the most valuable technology the company has.",
+"words": 18,
+"picture": "Chip the mascot hugs itself nervously.",
+"set": "CARD",
+"text": "ALLEGED",
+"flag": "ALLEGED (reported)",
+"frames": 301
+},
+{
+"n": 19,
+"line": "These were allegations in press reports. The board said it had no reason to believe national security was compromised.",
+"words": 19,
+"picture": "A board statement card, plain type.",
+"set": "CARD",
+"text": "\"no reason to believe national security was compromised\"",
+"flag": "REPORTED (board statement as reported)",
+"frames": 314
+},
+{
+"n": 20,
+"line": "Even the president was unsure. Donald Trump said it was unclear whether the woman was a spy at all.",
+"words": 19,
+"picture": "A generic podium with a microphone (no person) and a question mark.",
+"set": "CITY",
+"text": "",
+"flag": "REPORTED",
+"frames": 314
+},
+{
+"n": 21,
+"line": "Uncertainty is poison to a board. Directors had to decide quickly what Nvidia's leader could still do.",
+"words": 17,
+"picture": "Directors around the table, the clock ticking loudly.",
+"set": "BOARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 288
+},
+{
+"n": 22,
+"line": "On the eleventh, the board accepted Huang's resignation as president, chief executive and director, effective immediately.",
+"words": 16,
+"picture": "The jacket is lifted off the chair. The chair is pushed back.",
+"set": "BOARD",
+"text": "11 Nov",
+"flag": "FACT",
+"frames": 275
+},
+{
+"n": 23,
+"line": "Nvidia announced it publicly on the twelfth, thanking him for what it called immeasurable contributions to the company.",
+"words": 18,
+"picture": "A press-release card slides in.",
+"set": "CARD",
+"text": "\"immeasurable contributions\"",
+"flag": "FACT",
+"frames": 301
+},
+{
+"n": 24,
+"line": "Somebody still had to run the company the next morning.",
+"words": 10,
+"picture": "The empty chair, a spotlight on it, an alarm clock ringing.",
+"set": "BOARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 196
+},
+{
+"n": 25,
+"line": "The board named chief financial officer Colette Kress interim chief executive while it searched for a permanent replacement.",
+"words": 18,
+"picture": "A nameplate card: INTERIM CEO. No portrait.",
+"set": "CARD",
+"text": "Interim CEO: Colette Kress",
+"flag": "FACT",
+"frames": 301
+},
+{
+"n": 26,
+"line": "It also created a new role. Harvey Jones became the first-ever chair of Nvidia's board.",
+"words": 15,
+"picture": "A nameplate card: CHAIR OF THE BOARD. No portrait.",
+"set": "CARD",
+"text": "First board chair",
+"flag": "REPORTED",
+"frames": 262
+},
+{
+"n": 27,
+"line": "Markets do not wait for searches. Nvidia's stock fell about four percent that Thursday, the Washington Post reported.",
+"words": 18,
+"picture": "Bigsby watches a red candle drop.",
+"set": "TRADE",
+"text": "\u22124%",
+"flag": "REPORTED",
+"frames": 301
+},
+{
+"n": 28,
+"line": "CNN put the loss in market value as high as one point seven six trillion dollars, likely over a longer stretch.",
+"words": 21,
+"picture": "A huge stack of coins topples.",
+"set": "TRADE",
+"text": "$1.76T (CNN, period unclear)",
+"flag": "REPORTED (figure may span several days)",
+"frames": 340
+},
+{
+"n": 29,
+"line": "Washington was not finished either. Congress summoned Huang to testify, according to CNN.",
+"words": 13,
+"picture": "A domed building with a summons envelope flying from it.",
+"set": "CITY",
+"text": "Summoned to testify",
+"flag": "REPORTED",
+"frames": 236
+},
+{
+"n": 30,
+"line": "Inside the company, staff wondered whether the founder could ever return.",
+"words": 11,
+"picture": "Dev the engineer stares at the empty chair through a glass door.",
+"set": "BOARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 209
+},
+{
+"n": 31,
+"line": "On the seventeenth, the answer seemed final. The board said it did not intend to reinstate him.",
+"words": 17,
+"picture": "A board statement card stamped FINAL.",
+"set": "CARD",
+"text": "\"does not intend to reinstate\"",
+"flag": "REPORTED",
+"frames": 288
+},
+{
+"n": 32,
+"line": "The chairman repeated it on an earnings call, the Yahoo News timeline reported.",
+"words": 13,
+"picture": "A speakerphone on the table; a speech bubble.",
+"set": "BOARD",
+"text": "",
+"flag": "REPORTED",
+"frames": 236
+},
+{
+"n": 33,
+"line": "One Nvidia employee did not accept that. They built a website with an open letter.",
+"words": 15,
+"picture": "Dev types fast; a web page appears: STAND WITH JENSEN.",
+"set": "NEWS",
+"text": "\"Stand With Jensen\"",
+"flag": "REPORTED",
+"frames": 262
+},
+{
+"n": 34,
+"line": "The letter asked the board to bring him back while an independent investigation ran its course.",
+"words": 16,
+"picture": "The letter scrolls on Dev's screen.",
+"set": "NEWS",
+"text": "",
+"flag": "REPORTED",
+"frames": 275
+},
+{
+"n": 35,
+"line": "Signatures poured in: more than one hundred seventy-eight thousand in four days, according to Wikipedia's summary.",
+"words": 16,
+"picture": "A counter spins upward.",
+"set": "CARD",
+"text": "178,000+ in 4 days",
+"flag": "REPORTED (counts vary)",
+"frames": 275
+},
+{
+"n": 36,
+"line": "Counts kept changing. Fortune later put it above two hundred six thousand names.",
+"words": 13,
+"picture": "The counter ticks past 206,000.",
+"set": "CARD",
+"text": "206,000+",
+"flag": "REPORTED (counts vary)",
+"frames": 236
+},
+{
+"n": 37,
+"line": "Tom's Guide reported over seventy-five hundred self-identified Nvidia employees among them, and Elon Musk too.",
+"words": 15,
+"picture": "A wall of tiny name tags; one shaped like a rocket.",
+"set": "CARD",
+"text": "7,500+ staff (self-identified)",
+"flag": "REPORTED",
+"frames": 262
+},
+{
+"n": 38,
+"line": "Online petitions cannot verify who signs them, so these numbers are a mood, not a vote.",
+"words": 16,
+"picture": "A ballot box with a question mark.",
+"set": "CARD",
+"text": "Unverified signatures",
+"flag": "ANALYSIS",
+"frames": 275
+},
+{
+"n": 39,
+"line": "Money spoke too. Two well-known tech investors wrote to the board, Reuters reported.",
+"words": 13,
+"picture": "Bigsby writes a letter with a fountain pen.",
+"set": "TRADE",
+"text": "",
+"flag": "REPORTED",
+"frames": 236
+},
+{
+"n": 40,
+"line": "Brad Gerstner and Gavin Baker urged a deliberate process instead of a rushed replacement, keeping a return possible.",
+"words": 18,
+"picture": "The letter folds into a paper plane and flies to the boardroom.",
+"set": "TRADE",
+"text": "\"a deliberate process\"",
+"flag": "REPORTED",
+"frames": 301
+},
+{
+"n": 41,
+"line": "The loudest push came from Washington, on a weekend.",
+"words": 9,
+"picture": "The red phone in the boardroom starts ringing.",
+"set": "BOARD",
+"text": "",
+"flag": "REPORTED",
+"frames": 183
+},
+{
+"n": 42,
+"line": "On Sunday, Trump posted on Truth Social calling for Huang to be rehired.",
+"words": 13,
+"picture": "A phone screen card with a generic post bubble.",
+"set": "CARD",
+"text": "Truth Social post",
+"flag": "REPORTED",
+"frames": 236
+},
+{
+"n": 43,
+"line": "On Monday he told CNBC he had been talking with the board and with Huang, and called the board reasonable.",
+"words": 20,
+"picture": "A TV screen card with a quote bubble (no person drawn).",
+"set": "CARD",
+"text": "\"reasonable\"",
+"flag": "REPORTED",
+"frames": 327
+},
+{
+"n": 44,
+"line": "The Verge reported he personally lobbied directors over that weekend.",
+"words": 10,
+"picture": "The red phone rings at each director's seat in turn.",
+"set": "BOARD",
+"text": "",
+"flag": "REPORTED (via a summary of The Verge)",
+"frames": 196
+},
+{
+"n": 45,
+"line": "A president pressing a private company's board is highly unusual, and critics said so.",
+"words": 14,
+"picture": "Rita reads a stack of opinion pages, eyebrows raised.",
+"set": "NEWS",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 249
+},
+{
+"n": 46,
+"line": "On the twenty-third, the board met again, and this time the vote went the other way, unanimously.",
+"words": 17,
+"picture": "The hands go up again. The jacket goes back on the chair.",
+"set": "BOARD",
+"text": "23 Nov",
+"flag": "FACT",
+"frames": 288
+},
+{
+"n": 47,
+"line": "Its filing said the board was satisfied with Huang's candor and ability to lead Nvidia.",
+"words": 15,
+"picture": "Quote card from the filing.",
+"set": "CARD",
+"text": "\"candor and ability to lead NVIDIA\"",
+"flag": "FACT",
+"frames": 262
+},
+{
+"n": 48,
+"line": "The same filing added a striking line: the board had received input from senior levels of the United States government.",
+"words": 20,
+"picture": "The red phone sits on the table, receiver off the hook.",
+"set": "CARD",
+"text": "\"input from senior levels of the United States government\"",
+"flag": "FACT",
+"frames": 327
+},
+{
+"n": 49,
+"line": "Investors cheered. CNN reported the shares soared more than thirty percent, one of the stock's best days on record.",
+"words": 19,
+"picture": "Bigsby throws ticker tape in the air.",
+"set": "TRADE",
+"text": "+30% (CNN)",
+"flag": "REPORTED (one outlet)",
+"frames": 314
+},
+{
+"n": 50,
+"line": "The cheer did not last. In later sessions the stock fell again, by between four and seven percent.",
+"words": 18,
+"picture": "The ticker tape stops; Bigsby looks at a dipping line.",
+"set": "TRADE",
+"text": "\u22124.3% to \u22127.5%",
+"flag": "REPORTED",
+"frames": 301
+},
+{
+"n": 51,
+"line": "One estimate put that pullback at three to four hundred and fifty billion dollars in market value.",
+"words": 17,
+"picture": "A melting stack of coins.",
+"set": "TRADE",
+"text": "$300\u2013450B",
+"flag": "REPORTED (one estimate)",
+"frames": 288
+},
+{
+"n": 52,
+"line": "Returning to the job is not the same as being cleared. CBC stressed that Huang had not been exonerated.",
+"words": 19,
+"picture": "The chair has a sticky note: NOT CLEARED.",
+"set": "BOARD",
+"text": "Not exonerated",
+"flag": "REPORTED",
+"frames": 314
+},
+{
+"n": 53,
+"line": "The board's own investigation, opened on the eighth, had no announced end date.",
+"words": 13,
+"picture": "The INVESTIGATION folder grows thicker; a calendar with no end.",
+"set": "BOARD",
+"text": "No end date",
+"flag": "REPORTED",
+"frames": 236
+},
+{
+"n": 54,
+"line": "Reports listed the SEC, the FBI and California's attorney general among those involved in inquiries.",
+"words": 15,
+"picture": "Three generic official seals (no real logos) on a card.",
+"set": "CARD",
+"text": "SEC \u00b7 FBI \u00b7 California AG",
+"flag": "REPORTED (one source)",
+"frames": 262
+},
+{
+"n": 55,
+"line": "Asked on Fox News whether Huang had been cleared, Attorney General Todd Blanche would not even acknowledge an investigation.",
+"words": 19,
+"picture": "A podium card with a closed door.",
+"set": "CARD",
+"text": "",
+"flag": "REPORTED",
+"frames": 314
+},
+{
+"n": 56,
+"line": "Critics in Congress were furious. Hakeem Jeffries called the reinstatement indefensible, irresponsible and incomprehensible.",
+"words": 14,
+"picture": "A quote card in red.",
+"set": "CARD",
+"text": "\"indefensible, irresponsible and incomprehensible\"",
+"flag": "REPORTED",
+"frames": 249
+},
+{
+"n": 57,
+"line": "Supporters saw it differently: a founder back at work, and a company steadied.",
+"words": 13,
+"picture": "Dev and staff cheer quietly at their desks.",
+"set": "NEWS",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 236
+},
+{
+"n": 58,
+"line": "The episode left an uneasy question about who really decides who runs a company: its board, its staff, or the government.",
+"words": 21,
+"picture": "Three arrows point at the chair: BOARD, STAFF, WASHINGTON.",
+"set": "BOARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 340
+},
+{
+"n": 59,
+"line": "Some analysts warned the precedent may outlast this one chief executive.",
+"words": 11,
+"picture": "A long shadow stretches from the chair across the floor.",
+"set": "BOARD",
+"text": "",
+"flag": "REPORTED",
+"frames": 209
+},
+{
+"n": 60,
+"line": "Governance experts also note that a single irreplaceable leader is itself a risk the board must plan for.",
+"words": 18,
+"picture": "Chip draws a succession chart with only one box.",
+"set": "CARD",
+"text": "",
+"flag": "ANALYSIS",
+"frames": 301
+},
+{
+"n": 61,
+"line": "So, what is confirmed? Nvidia's filings confirm the resignation, the interim leadership, and the unanimous reinstatement.",
+"words": 16,
+"picture": "A checklist with three green ticks.",
+"set": "CARD",
+"text": "Confirmed by filings",
+"flag": "FACT",
+"frames": 275
+},
+{
+"n": 62,
+"line": "The spying claim remains an allegation from press reports, and investigations are still running.",
+"words": 14,
+"picture": "A checklist line with a yellow question mark.",
+"set": "CARD",
+"text": "Alleged \u00b7 ongoing",
+"flag": "ANALYSIS",
+"frames": 249
+},
+{
+"n": 63,
+"line": "We found no public statement from Huang addressing the allegations in the sources we checked for this video.",
+"words": 18,
+"picture": "A blank speech bubble over the empty chair.",
+"set": "CARD",
+"text": "",
+"flag": "REPORTED (absence in our sources)",
+"frames": 301
+},
+{
+"n": 64,
+"line": "Eleven days were enough to show how fast a single story can move a trillion-dollar company.",
+"words": 16,
+"picture": "A calendar flips through eleven pages in a blur.",
+"set": "CARD",
+"text": "11 days",
+"flag": "ANALYSIS",
+"frames": 275
+},
+{
+"n": 65,
+"line": "Back in the boardroom, the folder stays open on the table, right next to the chair.",
+"words": 16,
+"picture": "Final shot: the jacket on the chair, the open folder beside it, lights dimming.",
+"set": "BOARD",
+"text": "11 DAYS \u00b7 Nov 2026",
+"flag": "STORY",
+"frames": 275
+}
+]

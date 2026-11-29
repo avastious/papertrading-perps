@@ -207,6 +207,14 @@
     },
   };
 
+  // short neat hair, a swept-back pompadour, and a shoulder-length bob (added for 11 Days)
+  const cap = (R, c, top, edge) => `<path d="M${f(-R * 0.99)} ${f(R * 0.06)} C${f(-R * 1.08)} ${f(-R * top)} ${f(R * 1.08)} ${f(-R * top)} ${f(R * 0.99)} ${f(R * 0.06)} ${edge}Z" fill="${c}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`;
+  HAIR.short = { back: () => '', front: (R, c) => cap(R, c, 1.32, `C${f(R * 0.9)} ${f(-R * 0.4)} ${f(R * 0.4)} ${f(-R * 0.58)} 0 ${f(-R * 0.56)} C${f(-R * 0.45)} ${f(-R * 0.58)} ${f(-R * 0.9)} ${f(-R * 0.4)} ${f(-R * 0.99)} ${f(R * 0.06)} `) +
+      `<path d="M${f(-R * 0.3)} ${f(-R * 0.86)} q${f(R * 0.35)} ${f(-R * 0.12)} ${f(R * 0.7)} ${f(R * 0.04)}" fill="none" stroke="${shade(c, 0.3)}" stroke-width="5" stroke-linecap="round"/>` };
+  HAIR.swept = { back: () => '', front: (R, c) => cap(R, c, 1.5, `C${f(R * 0.95)} ${f(-R * 0.35)} ${f(R * 0.6)} ${f(-R * 0.62)} ${f(-R * 0.1)} ${f(-R * 0.7)} C${f(-R * 0.6)} ${f(-R * 0.55)} ${f(-R * 0.92)} ${f(-R * 0.3)} ${f(-R * 0.99)} ${f(R * 0.06)} `) +
+      `<path d="M${f(-R * 0.6)} ${f(-R * 0.95)} q${f(R * 0.7)} ${f(-R * 0.35)} ${f(R * 1.3)} ${f(R * 0.1)}" fill="none" stroke="${shade(c, -0.25)}" stroke-width="5" stroke-linecap="round"/>` };
+  HAIR.bob = { back: (R, c) => `<path d="M${f(-R * 1.15)} ${f(R * 0.75)} C${f(-R * 1.3)} ${f(-R * 1.2)} ${f(R * 1.3)} ${f(-R * 1.2)} ${f(R * 1.15)} ${f(R * 0.75)} Z" fill="${c}" stroke="${INK}" stroke-width="${OW}" stroke-linejoin="round"/>`,
+    front: (R, c) => cap(R, c, 1.3, `C${f(R * 0.8)} ${f(-R * 0.45)} ${f(R * 0.2)} ${f(-R * 0.62)} ${f(-R * 0.3)} ${f(-R * 0.5)} C${f(-R * 0.7)} ${f(-R * 0.4)} ${f(-R * 0.95)} ${f(-R * 0.2)} ${f(-R * 0.99)} ${f(R * 0.06)} `) };
   const ACCESSORY = {
     headset: (R, spec) =>
       `<path d="M${f(-R * 1.0)} ${f(R * 0.05)} C${f(-R * 1.1)} ${f(-R * 1.45)} ${f(R * 1.1)} ${f(-R * 1.45)} ${f(R * 1.0)} ${f(R * 0.05)}" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>` +
@@ -267,6 +275,19 @@
       for (let i = 0; i < 4; i++) s += `<circle cx="${f(W / 2 - 16)}" cy="${f(-H + 160 + i * 22)}" r="4" fill="${i % 2 ? '#7cf29a' : '#6ef0ff'}"/>`;
       s += `<path d="M${f(-W / 2 + 12)} -8 L${f(W / 2 - 12)} -8" stroke="${shade(sp.body.color, -0.3)}" stroke-width="5"/>`;
       return s;
+    },
+    leather: (sp) => {                           // black leather jacket over a black tee
+      const H = sp.body.torsoH;
+      return `<path d="M-16 ${f(-H + 2)} L0 ${f(-H + 30)} L16 ${f(-H + 2)} Z" fill="#2b2f3a" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<path d="M-30 ${f(-H + 2)} L-6 ${f(-H + 60)} L-6 -6 M30 ${f(-H + 2)} L6 ${f(-H + 60)} L6 -6" fill="none" stroke="#4a4f5c" stroke-width="6" stroke-linejoin="round"/>` +
+        `<path d="M-6 ${f(-H + 60)} L-6 -6" stroke="#9aa0a8" stroke-width="3"/><path d="M-44 ${f(-H * 0.45)} h22 M22 ${f(-H * 0.45)} h22" stroke="#4a4f5c" stroke-width="4"/>`;
+    },
+    suit: (sp) => {                              // dark suit, white shirt, tie in sp.body.tie
+      const H = sp.body.torsoH;
+      return `<path d="M-18 ${f(-H + 2)} L0 ${f(-H + 40)} L18 ${f(-H + 2)} Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<path d="M-6 ${f(-H + 14)} L6 ${f(-H + 14)} L${f(sp.body.tieLong ? 10 : 8)} ${f(sp.body.tieLong ? -2 : -H + 80)} L0 ${f(sp.body.tieLong ? 8 : -H + 92)} L${f(sp.body.tieLong ? -10 : -8)} ${f(sp.body.tieLong ? -2 : -H + 80)} Z" fill="${sp.body.tie || '#2c3e66'}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<path d="M-18 ${f(-H + 2)} L-6 ${f(-H + 70)} M18 ${f(-H + 2)} L6 ${f(-H + 70)}" stroke="${shade(sp.body.color, -0.35)}" stroke-width="5"/>` +
+        (sp.body.pin ? `<circle cx="-30" cy="${f(-H + 30)}" r="6" fill="${sp.body.pin}" stroke="${INK}" stroke-width="3"/>` : '');
     },
     chip: (sp) => {                              // a GPU chip: dark package, gold pins along both sides, a shiny die
       const H = sp.body.torsoH, W = sp.body.torsoW; let s = '';
