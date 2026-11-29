@@ -26,7 +26,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
  ${big(1250, 168, 'OUT.', 118, '#ffffff')}
  ${big(1250, 300, 'THEN BACK.', 96, GOLD)}
  ${big(1252, 500, '11 DAYS', 168, RED, -3, 'filter="url(#glow)"')}
- <text x="14" y="${H - 14}" font-family="Inter, sans-serif" font-size="15" fill="#ffffff" opacity="0.75">Photo: Anders Eidesvik, CC BY 4.0, via Wikimedia Commons (cropped, colour-graded)</text>
 </svg>`;
 (async () => {
   fs.writeFileSync(path.join(D, 'thumbnail_huang_photo.svg'), svg);
