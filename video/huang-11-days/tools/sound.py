@@ -6,7 +6,7 @@ usage: python3 tools/sound.py audio/cues.json audio/soundtrack.wav
   cues.json comes from tools/dump_cues.js (beats 2-99, read from the beat specs); beat 1's cues are written below.
 Output: 48 kHz stereo WAV, exactly as long as the picture (beat 1 = 300 frames, then each beat's frames, at 30 fps).
 """
-import json, sys, wave
+import json, os, sys, wave
 import numpy as np
 
 SR = 48000
@@ -34,6 +34,7 @@ def env(d, a=0.005, r=0.1, hold=0.0):
 def put(buf, sig, at, gain=1.0, pan=0.0):
     i = int(at * SR)
     if i >= N or i + len(sig) <= 0: return
+    if i < 0: sig = sig[-i:]; i = 0                     # starts before the video: drop the part before 0
     j = min(N, i + len(sig)); s = sig[: j - i] * gain
     l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
     buf[i:j, 0] += s * l * 1.414; buf[i:j, 1] += s * r * 1.414
@@ -168,8 +169,8 @@ def amb_map(d):
     return x
 def amb_hall(d): t = secs(d); return lowpass(noise(d), 180) * 0.8 + bandpass(noise(d), 4000, 9000) * 0.03
 def amb_card(d): return lowpass(noise(d), 300) * 0.1
-AMB = {'trade': lambda d: amb_room(d, True), 'office': lambda d: amb_room(d, True), 'door': amb_lobby, 'city': amb_city, 'map': amb_map, 'hall': amb_hall, 'card': amb_card}
-AMB_GAIN = {'trade': 0.05, 'office': 0.05, 'door': 0.05, 'city': 0.06, 'map': 0.05, 'hall': 0.05, 'card': 0.03}
+AMB = {'board': lambda d: amb_room(d, False), 'trade': lambda d: amb_room(d, True), 'office': lambda d: amb_room(d, True), 'door': amb_lobby, 'city': amb_city, 'map': amb_map, 'hall': amb_hall, 'card': amb_card}
+AMB_GAIN = {'board': 0.04, 'trade': 0.05, 'office': 0.05, 'door': 0.05, 'city': 0.06, 'map': 0.05, 'hall': 0.05, 'card': 0.03}
 if not HAS_B1: put(amb, norm(loop(B1_FRAMES / FPS + 0.3, AMB['trade'])) * AMB_GAIN['trade'], 0)
 for b in BEATS:
     d = b['frames'] / FPS + 0.3
@@ -219,6 +220,9 @@ def act_music(d, prog, style):
             if style == 'heavy': (s in (0, 10)) and add(kick(0.26)); (s % 8 == 4) and add(hat(0.04)); (s == 0) and add(bass(NOTE(root - 12), 1.2, 0.14))
             if style == 'bounce': (s % 4 == 0) and add(bass(NOTE(root - 12 + (7 if s % 8 == 4 else 0)), 0.2, 0.13)); (s % 4 == 2) and add(block(0.08)); (s % 2 == 0) and add(pluck(chord[(s // 2) % 3] * 2, 0.2, 0.05))
     return out[: int(d * SR)]
+_af = os.path.join(os.path.dirname(cues_path), '..', 'scenes', 'beats', 'acts.json')
+if os.path.exists(_af):                                   # per-project acts: [[first beat, last beat, [[root, "min"|"maj"], ...], style], ...]
+    ACTS = [(a_, z_, [(r, MIN if q == 'min' else MAJ) for r, q in prog], st) for a_, z_, prog, st in json.load(open(_af))]
 for a, z, prog, style in ACTS:
     s0, s1 = starts[a], (starts[z + 1] if z + 1 in starts else TOTAL)
     d = s1 - s0 + 1.0; m = act_music(d, prog, style)
