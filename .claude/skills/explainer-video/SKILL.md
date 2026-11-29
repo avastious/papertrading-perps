@@ -49,6 +49,11 @@ second project: `video/huang-11-days/`. Follow the steps in order; the user appr
 - `channel/make.js` (banner + pfp), `channel/thumb.js` (thumbnail 1280×720, keep the bottom-right clear for the
   duration badge). Copy `thumb.js` per video and change the scene/words.
 
+## 7. Shorts
+- `python3 video/make_short.py <project> <first beat> <last beat> "<hook line 1|line 2>" <name>` → 1080×1920 Short
+  (≤59.5 s incl. a 3 s "FULL STORY on Chronicle Sketch" end card): blurred backdrop, the clip in the middle with its own
+  small captions cropped off, big hook on top, large timed captions below, final mix audio. Cold opens work best.
+
 ## Known pitfalls (already fixed in the template)
 - CSS overlays over the WebGL canvas made black ghost boxes in headless Chrome → the engine copies each 3D frame to a
   plain 2D canvas (`#c2`) and fades overlays with colour alpha.

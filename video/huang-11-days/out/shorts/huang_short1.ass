@@ -1,0 +1,38 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Hook,Inter Display Black,104,&H00FFFFFF,&H00FFFFFF,&H00140D0B,&H00000000,0,0,0,0,100,100,1,0,1,9,0,8,50,50,150,1
+Style: Hook2,Inter Display Black,104,&H003CC9FF,&H003CC9FF,&H00140D0B,&H00000000,0,0,0,0,100,100,1,0,1,9,0,8,50,50,275,1
+Style: Cap,Inter Display Black,68,&H00FFFFFF,&H00FFFFFF,&H00140D0B,&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,70,70,360,1
+Style: End,Inter Display Black,96,&H00FFFFFF,&H00FFFFFF,&H00140D0B,&H00000000,0,0,0,0,100,100,1,0,1,9,0,5,60,60,0,1
+Style: End2,Inter Display Black,62,&H003CC9FF,&H003CC9FF,&H00140D0B,&H00000000,0,0,0,0,100,100,1,0,1,7,0,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:54.07,Hook,,0,0,0,,{\fad(150,0)}OUT…
+Dialogue: 0,0:00:00.40,0:00:54.07,Hook2,,0,0,0,,{\fad(150,0)}THEN BACK IN 11 DAYS?
+Dialogue: 0,0:00:00.30,0:00:03.57,Cap,,0,0,0,,Sunday the twenty-\Nthird of November,
+Dialogue: 0,0:00:03.57,0:00:06.03,Cap,,0,0,0,,2026. In a quiet\Nboardroom,
+Dialogue: 0,0:00:06.03,0:00:09.49,Cap,,0,0,0,,a chair that sat\Nempty for eleven\Ndays
+Dialogue: 0,0:00:09.49,0:00:12.03,Cap,,0,0,0,,is pushed back to\Nthe table.
+Dialogue: 0,0:00:12.93,0:00:14.99,Cap,,0,0,0,,Nvidia's board has\Njust voted,
+Dialogue: 0,0:00:14.99,0:00:17.60,Cap,,0,0,0,,unanimously, to\Nreinstate Jensen\NHuang
+Dialogue: 0,0:00:17.60,0:00:20.56,Cap,,0,0,0,,as president, chief\Nexecutive and\Ndirector,
+Dialogue: 0,0:00:20.56,0:00:22.07,Cap,,0,0,0,,effective\Nimmediately.
+Dialogue: 0,0:00:22.97,0:00:24.84,Cap,,0,0,0,,Six days earlier,
+Dialogue: 0,0:00:24.84,0:00:29.35,Cap,,0,0,0,,the same board had\Nsaid it did not\Nintend
+Dialogue: 0,0:00:29.35,0:00:32.10,Cap,,0,0,0,,to bring him back at\Nall.
+Dialogue: 0,0:00:33.00,0:00:36.15,Cap,,0,0,0,,Shares of the\Nworld's most\Nvaluable
+Dialogue: 0,0:00:36.15,0:00:39.04,Cap,,0,0,0,,chip company jumped\Non the news,
+Dialogue: 0,0:00:39.04,0:00:42.37,Cap,,0,0,0,,by more than thirty\Npercent according
+Dialogue: 0,0:00:42.37,0:00:43.00,Cap,,0,0,0,,to CNN.
+Dialogue: 0,0:00:43.90,0:00:47.30,Cap,,0,0,0,,The investigation\Nthat started it all
+Dialogue: 0,0:00:47.30,0:00:48.87,Cap,,0,0,0,,had not finished.
+Dialogue: 0,0:00:48.87,0:00:52.09,Cap,,0,0,0,,The board said it\Nwould carry on to
+Dialogue: 0,0:00:52.09,0:00:53.47,Cap,,0,0,0,,its conclusion.
+Dialogue: 0,0:00:54.07,0:00:57.07,End,,0,0,0,,{\fad(200,0)\pos(540,880)}FULL STORY
+Dialogue: 0,0:00:54.27,0:00:57.07,End2,,0,0,0,,{\fad(200,0)\pos(540,1000)}on Chronicle Sketch
