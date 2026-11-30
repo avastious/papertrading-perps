@@ -54,11 +54,9 @@ server: `npx wrangler dev --port 8788 --persist-to <empty dir> ...` with the sam
 - Never commit `.dev.vars` or any real key. Real secrets (Resend key, Firebase service account,
   admin emails) live only in Cloudflare → aureous-api → Settings → Variables and Secrets.
 - Pushing `main` deploys the live trading server — run the tests first.
-- Commit and publish as the owner, never as Claude: `git config user.name "Billy Storrs"` and
-  `git config user.email billystorrs15@gmail.com` (set them `--global` too, because `publish_pages.sh` commits in a
-  temporary folder). No `Co-Authored-By: Claude` or `Claude-Session` lines in commit messages. The owner removed
-  Claude from the GitHub contributors on 30 Nov 2026 by rewriting `main` (old history kept on
-  `backup/main-before-rewrite-2026-11-30`); that was a one-off with the owner's say-so, not a reason to force-push again.
+- Commit and publish as the owner: `git config --global user.name "Billy Storrs"` and
+  `git config --global user.email billystorrs15@gmail.com` (global, because `publish_pages.sh` commits in a temporary
+  folder). Commit messages are a summary line and a description only, with no trailers.
 - Never delete, move or push to the `checkpoint/*` branches. They are the owner's restore points:
   `checkpoint/2026-11-21-code` (main) and `checkpoint/2026-11-21-site` (gh-pages), a known-good
   state from before work moved to Claude Code. To restore, make new commits on `main`/`gh-pages`
