@@ -825,11 +825,11 @@ export class Exchange extends DurableObject {
     const have = new Set(this.sql.exec(`SELECT uid FROM accounts WHERE uid LIKE '${BOT_PREFIX}%'`).toArray().map(r => r.uid));
     const want = new Set(BOTS.map(b => BOT_PREFIX + b.id));
     for (const uid of have) if (!want.has(uid)) await this.remove(uid);           // retired from the list
+    const named = new Map(this.sql.exec(`SELECT uid, name FROM accounts WHERE uid LIKE '${BOT_PREFIX}%'`).toArray().map(r => [r.uid, r.name]));
     for (const b of BOTS) {
       const uid = BOT_PREFIX + b.id;
-      if (have.has(uid)) continue;
-      this.create(uid, null);
-      this.sql.exec("UPDATE accounts SET name = ? WHERE uid = ?", b.name, uid);
+      if (!have.has(uid)) this.create(uid, null);
+      if (named.get(uid) !== b.name) { this.sql.exec("UPDATE accounts SET name = ? WHERE uid = ?", b.name, uid); this.board = null; }   // new, or renamed in bots.js
     }
     const budget = {left: 4};                        // new candle downloads per minute (keeps well inside request limits)
     const wakeAll = this.env.BOT_WAKE === "all";     // tests only

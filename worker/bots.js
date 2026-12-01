@@ -34,19 +34,19 @@ const MARKETS = {
 };
 // [name, style, markets]
 const ROSTER = [
-  ["James W.", "trend", "btc"], ["Priya S.", "meanrev", "majors"], ["Tom H.", "breakout", "sol"], ["Mei L.", "momentum", "hype"],
-  ["Lucas B.", "scalp", "btc"], ["Aisha K.", "dips", "eth"], ["Daniel R.", "trend", "majors"], ["Sofia M.", "contrarian", "btc"],
-  ["Kenji T.", "funding", "mix"], ["Olivia P.", "hold", "btc"], ["Marcus J.", "degen", "mix"], ["Hannah C.", "meanrev", "alts"],
-  ["Ethan G.", "breakout", "eth"], ["Zara A.", "short", "weak"], ["Noah F.", "index", "index"], ["Chloe D.", "momentum", "majors"],
-  ["Ravi N.", "trend", "stocks"], ["Emily T.", "dips", "btc"], ["Leo V.", "scalp", "eth"], ["Grace O.", "contrarian", "memes"],
-  ["Sam K.", "trend", "sol"], ["Isabella R.", "meanrev", "btc"], ["Jack M.", "degen", "memes"], ["Nadia H.", "funding", "majors"],
-  ["Oscar L.", "breakout", "hype"], ["Ava W.", "hold", "eth"], ["Ben S.", "momentum", "stocks"], ["Lina Z.", "short", "alts"],
-  ["Ryan P.", "trend", "eth"], ["Maya G.", "meanrev", "sol"], ["Arjun D.", "breakout", "btc"], ["Ella J.", "dips", "sol"],
-  ["Felix N.", "contrarian", "eth"], ["Ruby B.", "scalp", "sol"], ["Hugo C.", "momentum", "btc"], ["Yuki A.", "trend", "hype"],
-  ["Matt E.", "degen", "majors"], ["Layla F.", "meanrev", "stocks"], ["Will T.", "index", "index"], ["Nina K.", "funding", "alts"],
-  ["Josh R.", "breakout", "alts"], ["Amara O.", "dips", "hype"], ["Chris L.", "short", "weak"], ["Elena V.", "trend", "alts"],
-  ["Dev P.", "momentum", "sol"], ["Sarah N.", "hold", "sol"], ["Alex Q.", "contrarian", "majors"], ["Ivy M.", "scalp", "majors"],
-  ["Omar S.", "meanrev", "eth"], ["Kate B.", "trend", "memes"],
+  ["solsticexvt", "trend", "btc"], ["xyfl", "meanrev", "majors"], ["kaizen_fx", "breakout", "sol"], ["nightowl88", "momentum", "hype"],
+  ["Vrex", "scalp", "btc"], ["lowkeyliq", "dips", "eth"], ["mxrcus", "trend", "majors"], ["deltaburn", "contrarian", "btc"],
+  ["pxlwolf", "funding", "mix"], ["jynx", "hold", "btc"], ["0xmoth", "degen", "mix"], ["tidepool", "meanrev", "alts"],
+  ["fadeking", "breakout", "eth"], ["wicklord", "short", "weak"], ["riftz", "index", "index"], ["Zyrael", "momentum", "majors"],
+  ["coldbrew", "trend", "stocks"], ["sh4dowstep", "dips", "btc"], ["voidrunner", "scalp", "eth"], ["kryo", "contrarian", "memes"],
+  ["Tenzo", "trend", "sol"], ["ghxst", "meanrev", "btc"], ["mintedd", "degen", "memes"], ["levr", "funding", "majors"],
+  ["quanta_", "breakout", "hype"], ["orbitx", "hold", "eth"], ["slowburnn", "momentum", "stocks"], ["hexa", "short", "alts"],
+  ["nyxie", "trend", "eth"], ["ravnn", "meanrev", "sol"], ["Ozzie_77", "breakout", "btc"], ["drift3r", "dips", "sol"],
+  ["kelpie", "contrarian", "eth"], ["stxrm", "scalp", "sol"], ["frostbyte", "momentum", "btc"], ["neonlynx", "trend", "hype"],
+  ["Jupe", "degen", "majors"], ["wavey", "meanrev", "stocks"], ["calmpanic", "index", "index"], ["zenith_ok", "funding", "alts"],
+  ["brkn", "breakout", "alts"], ["tilt3d", "dips", "hype"], ["lucidd", "short", "weak"], ["yumeko", "trend", "alts"],
+  ["axl.gg", "momentum", "sol"], ["pyre", "hold", "sol"], ["sablee", "contrarian", "majors"], ["moonphase_", "scalp", "majors"],
+  ["Kaelix", "meanrev", "eth"], ["fennec", "trend", "memes"],
 ];
 // small deterministic random numbers, so each bot keeps the same settings across restarts
 function seeded(i) { let x = (i + 1) * 2654435761 % 4294967296; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
