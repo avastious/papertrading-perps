@@ -103,7 +103,7 @@ export default {
         }
       }
 
-      // ---- admin: only the site owner's verified sign-in email (ADMIN_EMAILS in wrangler.jsonc)
+      // ---- admin: only the site owner's verified sign-in email (the ADMIN_EMAILS secret in Cloudflare)
       if (url.pathname.startsWith("/api/admin/")) {
         const admins = (env.ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
         if (!user.emailVerified || !user.email || !admins.includes(user.email.toLowerCase())) {

@@ -1,7 +1,7 @@
 # Aureous — notes for Claude
 
 Aureous (aureous.trade) is a paper-trading site for Hyperliquid perpetuals, plus an optional live mode on
-Hyperliquid testnet. Owner: Billy Storrs (billystorrs15@gmail.com), Sydney time. README.md is the full
+Hyperliquid testnet. Owner: Billy Storrs, Sydney time. README.md is the full
 manual; this file is the short version plus the things that bite.
 Read `docs/HANDOFF.md` first: what the original claude.ai chat built, decided and left open.
 
@@ -59,7 +59,7 @@ server: `npx wrangler dev --port 8788 --persist-to <empty dir> ...` with the sam
   admin emails) live only in Cloudflare → aureous-api → Settings → Variables and Secrets.
 - Pushing `main` deploys the live trading server — run the tests first.
 - Commit and publish as the owner: `git config --global user.name "Billy Storrs"` and
-  `git config --global user.email billystorrs15@gmail.com` (global, because `publish_pages.sh` commits in a temporary
+  `git config --global user.email 350948667+avastious@users.noreply.github.com` (GitHub's private address, so the owner's email stays out of the public repo) (global, because `publish_pages.sh` commits in a temporary
   folder). Commit messages are a summary line and a description only, with no trailers.
 - Never delete, move or push to the `checkpoint/*` branches. They are the owner's restore points:
   `checkpoint/2026-11-21-code` (main) and `checkpoint/2026-11-21-site` (gh-pages), a known-good

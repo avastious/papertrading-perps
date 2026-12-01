@@ -220,7 +220,7 @@ Mail comes from `no-reply@aureous.trade` (set `MAIL_FROM` to change it). `GET /a
 
 ## Admin dashboard
 
-`https://aureous.trade/admin.html` is a private dashboard. Sign in there with an email listed in `ADMIN_EMAILS` (in `wrangler.jsonc`); Google must have verified it. Everyone else is refused. It shows:
+`https://aureous.trade/admin.html` is a private dashboard. Sign in there with an email listed in the `ADMIN_EMAILS` secret (Cloudflare → aureous-api → Settings → Variables and Secrets; several emails separated by commas); Google must have verified it. Everyone else is refused. It shows:
 
 - traders online now (anyone whose page talked to the server in the last minute), total traders, sign-ups (today, this week, 30-day chart), active traders, trades, volume and liquidations today, open positions, popular markets and badges earned;
 - every trader, searchable, filterable and sortable: last seen, joined, account value, return, positions and orders, trades, volume and resets;
