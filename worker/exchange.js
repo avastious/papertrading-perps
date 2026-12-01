@@ -831,7 +831,7 @@ export class Exchange extends DurableObject {
       if (!have.has(uid)) this.create(uid, null);
       if (named.get(uid) !== b.name) { this.sql.exec("UPDATE accounts SET name = ? WHERE uid = ?", b.name, uid); this.board = null; }   // new, or renamed in bots.js
     }
-    const budget = {left: 4};                        // new candle downloads per minute (keeps well inside request limits)
+    const budget = {left: 8};                        // new candle downloads per minute (keeps well inside request limits)
     const wakeAll = this.env.BOT_WAKE === "all";     // tests only
     let woke = 0, orders = 0, resets = 0;
     for (const bot of BOTS) {

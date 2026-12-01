@@ -14,18 +14,18 @@ export const isBot = uid => typeof uid === "string" && uid.startsWith(BOT_PREFIX
 // risk: share of account value used as margin per new position; tp/sl: % move from entry (null = none);
 // hold: max minutes to keep a position; max: most positions at once
 const STYLES = {
-  trend:      {lev: [3, 8],   risk: [.15, .35], tp: [3, 6],    sl: [1.5, 4],  hold: [1440, 4320], max: [1, 3], wake: [.15, .25]},
-  breakout:   {lev: [5, 15],  risk: [.2, .3],   tp: [2.5, 6],  sl: [1, 2.5],  hold: [480, 1440],  max: [1, 2], wake: [.2, .3]},
-  meanrev:    {lev: [4, 10],  risk: [.2, .3],   tp: [1.2, 2.5],sl: [1.5, 3],  hold: [240, 600],   max: [1, 3], wake: [.2, .35]},
-  contrarian: {lev: [4, 8],   risk: [.2, .3],   tp: [2, 5],    sl: [2, 5],    hold: [480, 900],   max: [1, 2], wake: [.2, .3]},
-  momentum:   {lev: [4, 8],   risk: [.2, .35],  tp: [4, 7],    sl: [2, 3.5],  hold: [720, 1800],  max: [1, 2], wake: [.15, .25]},
-  hold:       {lev: [1, 3],   risk: [.5, .9],   tp: null,      sl: null,      hold: [0, 0],       max: [1, 1], wake: [.08, .15]},
-  dips:       {lev: [2, 4],   risk: [.3, .5],   tp: [4, 8],    sl: null,      hold: [0, 0],       max: [1, 1], wake: [.15, .25]},
-  funding:    {lev: [2, 4],   risk: [.2, .3],   tp: null,      sl: [3, 5],    hold: [720, 1800],  max: [1, 2], wake: [.15, .25]},
-  degen:      {lev: [25, 50], risk: [.3, .5],   tp: [2, 4],    sl: null,      hold: [60, 180],    max: [1, 1], wake: [.3, .45]},
-  scalp:      {lev: [15, 25], risk: [.2, .3],   tp: [.5, .9],  sl: [.3, .6],  hold: [30, 60],     max: [1, 1], wake: [.35, .5]},
-  short:      {lev: [3, 5],   risk: [.15, .25], tp: [5, 8],    sl: [2.5, 4],  hold: [1440, 2880], max: [1, 3], wake: [.15, .25]},
-  index:      {lev: [1, 3],   risk: [.25, .35], tp: null,      sl: null,      hold: [0, 0],       max: [3, 3], wake: [.08, .12]},
+  trend:      {lev: [3, 8],   risk: [.15, .35], tp: [3, 6],    sl: [1.5, 4],  hold: [720, 2160], max: [1, 3], wake: [0.3, 0.5]},
+  breakout:   {lev: [5, 15],  risk: [.2, .3],   tp: [2.5, 6],  sl: [1, 2.5],  hold: [240, 720],  max: [1, 2], wake: [0.4, 0.6]},
+  meanrev:    {lev: [4, 10],  risk: [.2, .3],   tp: [1.2, 2.5],sl: [1.5, 3],  hold: [120, 300],   max: [1, 3], wake: [0.4, 0.7]},
+  contrarian: {lev: [4, 8],   risk: [.2, .3],   tp: [2, 5],    sl: [2, 5],    hold: [240, 450],   max: [1, 2], wake: [0.4, 0.6]},
+  momentum:   {lev: [4, 8],   risk: [.2, .35],  tp: [4, 7],    sl: [2, 3.5],  hold: [360, 900],  max: [1, 2], wake: [0.3, 0.5]},
+  hold:       {lev: [1, 3],   risk: [.5, .9],   tp: null,      sl: null,      hold: [0, 0],       max: [1, 1], wake: [0.16, 0.3]},
+  dips:       {lev: [2, 4],   risk: [.3, .5],   tp: [4, 8],    sl: null,      hold: [0, 0],       max: [1, 1], wake: [0.3, 0.5]},
+  funding:    {lev: [2, 4],   risk: [.2, .3],   tp: null,      sl: [3, 5],    hold: [360, 900],  max: [1, 2], wake: [0.3, 0.5]},
+  degen:      {lev: [25, 50], risk: [.3, .5],   tp: [2, 4],    sl: null,      hold: [30, 90],    max: [1, 1], wake: [0.6, 0.8]},
+  scalp:      {lev: [15, 25], risk: [.2, .3],   tp: [.5, .9],  sl: [.3, .6],  hold: [15, 30],     max: [1, 1], wake: [0.7, 0.8]},
+  short:      {lev: [3, 5],   risk: [.15, .25], tp: [5, 8],    sl: [2.5, 4],  hold: [720, 1440], max: [1, 3], wake: [0.3, 0.5]},
+  index:      {lev: [1, 3],   risk: [.25, .35], tp: null,      sl: null,      hold: [0, 0],       max: [3, 3], wake: [0.16, 0.24]},
 };
 const MARKETS = {
   majors: ["BTC", "ETH", "SOL"], btc: ["BTC"], eth: ["ETH"], sol: ["SOL"], hype: ["HYPE"], alts: ["XRP", "LINK", "AVAX", "SUI", "DOGE"],
@@ -71,16 +71,16 @@ function signal(bot, c, m) {
   switch (bot.style) {
     case "trend": return ema(cl.slice(-60), 9) > ema(cl.slice(-60), 21) ? 1 : -1;
     case "breakout": {
-      const hi = Math.max(...c.high.slice(-21, -1)), lo = Math.min(...c.low.slice(-21, -1));
+      const hi = Math.max(...c.high.slice(-13, -1)), lo = Math.min(...c.low.slice(-13, -1));
       return last > hi ? 1 : last < lo ? -1 : 0;
     }
-    case "meanrev": { const z = (last - sma(cl, 20)) / (sd(cl, 20) || 1); return z < -1.6 ? 1 : z > 1.6 ? -1 : 0; }
-    case "contrarian": { const r = last / cl[cl.length - 17] - 1; return r > .012 ? -1 : r < -.012 ? 1 : 0; }
-    case "momentum": { const r = last / cl[cl.length - 17] - 1; return r > .008 ? 1 : r < -.008 ? -1 : 0; }
-    case "dips": return last < sma(cl, 48) * .99 ? 1 : 0;
+    case "meanrev": { const z = (last - sma(cl, 20)) / (sd(cl, 20) || 1); return z < -1.3 ? 1 : z > 1.3 ? -1 : 0; }
+    case "contrarian": { const r = last / cl[cl.length - 17] - 1; return r > .008 ? -1 : r < -.008 ? 1 : 0; }
+    case "momentum": { const r = last / cl[cl.length - 17] - 1; return r > .005 ? 1 : r < -.005 ? -1 : 0; }
+    case "dips": return last < sma(cl, 48) * .994 ? 1 : 0;
     case "short": return last < sma(cl, 50) && ema(cl.slice(-40), 9) < ema(cl.slice(-40), 21) ? -1 : 0;
-    case "scalp": { const r = last / cl[cl.length - 3] - 1; return r > .002 ? 1 : r < -.002 ? -1 : 0; }
-    case "funding": return Math.abs(m.funding) > 0.000008 ? (m.funding > 0 ? -1 : 1) : 0;
+    case "scalp": { const r = last / cl[cl.length - 3] - 1; return r > .0015 ? 1 : r < -.0015 ? -1 : 0; }
+    case "funding": return Math.abs(m.funding) > 0.000005 ? (m.funding > 0 ? -1 : 1) : 0;
     case "degen": return Math.random() < .5 ? 1 : -1;
     case "hold": case "index": return 1;
   }
