@@ -38,6 +38,7 @@ window.ethereum = { isMetaMask: true, async request({ method, params }) {
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(SIGNIN); await ctx.addInitScript(WALLET);
+  await ctx.addInitScript(() => { try { localStorage.setItem('aureous.toured', 'true'); } catch {} });   // no first-visit tour
   await ctx.route('https://api.hyperliquid.xyz/**', async route => {
     const hdr = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: hdr });

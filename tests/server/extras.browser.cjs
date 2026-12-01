@@ -47,6 +47,7 @@ const as = token => (path, body) => fetch(API + path, { method: body ? 'POST' : 
   const browser = await chromium.launch();
   let ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   await ctx.addInitScript(backend(U.uid, U.name, U.email));
+  await ctx.addInitScript(() => { try { localStorage.setItem('aureous.toured', 'true'); } catch {} });   // no first-visit tour
   await ctx.addInitScript(() => { try { localStorage.setItem('aureous.coin', JSON.stringify('BTC')); localStorage.setItem('aureous.askedNotify', 'true'); } catch {} });
   let page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -152,6 +153,7 @@ const as = token => (path, body) => fetch(API + path, { method: body ? 'POST' : 
   // ---------------- phone
   ctx = await newContext(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
   await ctx.addInitScript(backend(U.uid, U.name, U.email));
+  await ctx.addInitScript(() => { try { localStorage.setItem('aureous.toured', 'true'); } catch {} });   // no first-visit tour
   page = await ctx.newPage();
   await page.goto(SITE, { waitUntil: 'networkidle' });
   await sleep(1500);

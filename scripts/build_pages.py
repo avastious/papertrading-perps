@@ -103,7 +103,8 @@ HOW = """
 
 <h2>Getting started</h2>
 <ol class="steps">
-  <li><b>Sign in</b>with Google or an email address. Your account opens with $10,000 of paper money.</li>
+  <li><b>Try it first</b>if you like: before you sign in, you can place practice trades that are saved in your browser only. A short tour points out the main controls (it's under <b>Tour</b> at the bottom of the trading page any time).</li>
+  <li><b>Sign in</b>with Google or an email address. Your account opens with $10,000 of paper money, and your trades count on the leaderboard.</li>
   <li><b>Pick a market</b>by clicking the market name above the chart (BTC to start). Search or sort the list, and star the ones you trade most to keep them at the top.</li>
   <li><b>Choose a direction and size</b>in the order panel. Long if you think the price will rise, short if you think it will fall. By default you enter your <b>margin</b>, the part of your own money you're putting in, and leverage multiplies it: $1,000 at 20x opens a $20,000 position. Tap the box next to the size to enter the position value or a number of coins instead. Max uses everything available, leaving room for the fee.</li>
   <li><b>Protect the trade</b>with a take-profit and a stop-loss. They're drawn on the chart and fire automatically.</li>
@@ -234,7 +235,7 @@ PRIVACY = """
 <h3>What the site owner can see</h3>
 <p>The site owner has a private dashboard showing each account's leaderboard name, user ID, sign-up date, when it was last active, its trading activity and its account details, so the site can be run and moderated. Your email address is visible only in the sign-in service, Firebase.</p>
 <h3>In your browser</h3>
-<p>Your display settings, favourite markets and last-viewed market are saved in your browser's local storage. They never leave your device. Firebase also keeps you signed in using your browser's storage.</p>
+<p>Your display settings, favourite markets and last-viewed market are saved in your browser's local storage, and so are practice trades you make before signing in (and notes on them). They never leave your device. Firebase also keeps you signed in using your browser's storage.</p>
 
 <h2>What's public</h2>
 <p>The leaderboard shows your leaderboard name, rank, account value, return, badges and how many positions you have open. Clicking your name opens your public profile. It shows those same details plus your best account value, closed profit and loss, win rate, number of trades and resets, and the date you started.</p>

@@ -1,7 +1,7 @@
 // Journal: what your trading record says about you (win rate, average win and loss, best and worst markets,
 // longs against shorts) and a private note on any trade: why you took it, what you learned.
 // Stats are worked out here from your trade history; notes are kept on the trading server (worker/extras.js)
-// or, without an account, in this browser. Shown in the Journal tab. Uses the page's helpers.
+// or, for practice trades before signing in, in this browser. Shown in the Journal tab. Uses the page's helpers.
 (function () {
   "use strict";
   const J = window.AureousJournal = {api: null, notes: {}, loaded: false, onlyNotes: false, editing: null, saving: false};
@@ -14,14 +14,13 @@
     if (J.api && J.api.isSignedIn()) {
       try { J.notes = (await J.api.notes()).notes || {}; J.loaded = true; J.err = null; } catch (e) { J.err = e.message; }
       J.ver = (J.ver || 0) + 1;
-    } else if (!J.api) { J.notes = store.get(LOCAL_KEY, {}); J.loaded = true; }
-    else { J.notes = {}; J.loaded = false; }
+    } else { J.notes = store.get(LOCAL_KEY, {}); J.loaded = true; J.err = null; J.ver = (J.ver || 0) + 1; }   // practice / no account: this browser
     if (S.tab === "journal") J.render($("#bview"));
   }
   J.load = load;
   async function save(key, text) {
     text = text.trim().slice(0, 500);
-    if (J.api) {
+    if (J.api && J.api.isSignedIn()) {
       await J.api.setNote(key, text);
     } else {
       const all = store.get(LOCAL_KEY, {}); if (text) all[key] = text; else delete all[key]; store.set(LOCAL_KEY, all);

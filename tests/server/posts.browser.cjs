@@ -52,6 +52,7 @@ async function newContext(browser, opts) {
   // ---------------- desktop
   let ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   await ctx.addInitScript(backend());
+  await ctx.addInitScript(() => { try { localStorage.setItem('aureous.toured', 'true'); } catch {} });   // no first-visit tour
   await ctx.addInitScript(() => { try { localStorage.setItem('aureous.coin', JSON.stringify('xyz:NVDA')); } catch {} });
   let page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -112,6 +113,7 @@ async function newContext(browser, opts) {
   // ---------------- phone
   ctx = await newContext(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
   await ctx.addInitScript(backend());
+  await ctx.addInitScript(() => { try { localStorage.setItem('aureous.toured', 'true'); } catch {} });   // no first-visit tour
   page = await ctx.newPage();
   await page.goto(SITE + '#posts', { waitUntil: 'networkidle' });
   await page.waitForSelector('#postsList .po', { timeout: 15000 }).catch(() => {});
@@ -124,6 +126,7 @@ async function newContext(browser, opts) {
   // ---------------- admin card
   ctx = await newContext(browser, { viewport: { width: 1280, height: 1000 }, colorScheme: 'dark' });
   await ctx.addInitScript(backend('posts-owner', 'Owner', 'owner@example.com'));
+  await ctx.addInitScript(() => { try { localStorage.setItem('aureous.toured', 'true'); } catch {} });   // no first-visit tour
   page = await ctx.newPage();
   await page.goto(SITE + 'admin.html', { waitUntil: 'networkidle' });
   await page.waitForSelector('#poStatus .li', { timeout: 15000 }).catch(() => {});

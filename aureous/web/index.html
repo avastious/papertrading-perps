@@ -444,6 +444,11 @@ tr.spot td:first-child{box-shadow:inset 2px 0 0 var(--gold)}
 .jr-btns{display:flex;gap:6px;margin-top:6px} .jr-btns .btn{padding:3px 10px;font-size:12px}
 .jr-note{background:none;border:0;padding:0;color:var(--text);font:inherit;font-size:12.5px;text-align:left;white-space:pre-wrap;line-height:1.45;cursor:text}
 .jr-note:hover{color:var(--accent)}
+.tour-ring{position:fixed;z-index:60;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none;transition:all .25s ease}
+.tour-pop{position:fixed;z-index:61;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:13.5px;line-height:1.5}
+.tour-pop b{display:block;font-size:15px;font-weight:600;margin:2px 0 4px} .tour-pop p{margin:0 0 12px;color:var(--muted)}
+.tour-step{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.04em}
+.tour-btns{display:flex;align-items:center;gap:8px} .tour-btns .grow{flex:1}
 .news-tip{position:absolute;z-index:6;max-width:300px;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:none}
 .news-tip div+div{margin-top:6px;padding-top:6px;border-top:1px solid var(--line-soft)} .news-tip b{font-weight:600} .news-tip .muted{font-size:11px}
 .liqd{display:block;font-size:10.5px;color:var(--muted);font-weight:500;white-space:nowrap}
@@ -814,7 +819,7 @@ td.rank{color:var(--muted);width:56px}
       <p class="note" id="saveNote" hidden></p>
     </section>
     <footer class="side-foot">
-      <nav aria-label="Site"><a href="how-it-works.html">How it works</a><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="https://x.com/aureoustrade" rel="me">X @aureoustrade</a><a href="#" data-install hidden>Get the app</a></nav>
+      <nav aria-label="Site"><a href="#tour" data-tour>Tour</a><a href="how-it-works.html">How it works</a><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="https://x.com/aureoustrade" rel="me">X @aureoustrade</a><a href="#" data-install hidden>Get the app</a></nav>
       Paper trading only. Not financial advice. Not affiliated with Hyperliquid.
     </footer>
   </div>
@@ -1076,12 +1081,16 @@ const SERVER_ACCOUNTS = MODE === "browser" && !!(FB.config && FB.apiUrl);
 let LOCAL = null;
 if (MODE === "browser" && window.Aureous) {
   let storage = null;
-  if (!SERVER_ACCOUNTS) try { localStorage.setItem("aureous.test", "1"); localStorage.removeItem("aureous.test"); storage = localStorage; } catch {}
+  try { localStorage.setItem("aureous.test", "1"); localStorage.removeItem("aureous.test"); storage = localStorage; } catch {}
   const A = window.Aureous;
-  LOCAL = new A.LocalApp(new A.PaperExchange(new A.HyperliquidClient(), {storage}), {passive: SERVER_ACCOUNTS});
+  // With server accounts, visitors who aren't signed in get a practice account in this browser (key aureous.practice):
+  // they can trade straight away, and signing in switches the page to their real account on the server.
+  LOCAL = new A.LocalApp(new A.PaperExchange(new A.HyperliquidClient(), {storage, key: SERVER_ACCOUNTS ? "aureous.practice" : "aureous.account"}), {passive: false});
+  LOCAL.practiceStore = storage;
   LOCAL.start(2000);
 }
 const locked = () => SERVER_ACCOUNTS && !(S.acct && S.acct.signed_in);
+const practicing = () => SERVER_ACCOUNTS && !!LOCAL && !LOCAL.passive;     // trading in this browser, before signing in
 async function api(path, body){
   if (LOCAL) {
     const [p, qs] = path.split("?");
@@ -1525,7 +1534,7 @@ function renderSummary(){
   else if (locked()) { btn.className = "submit locked"; btn.textContent = S.user && S.authPhase === "blocked" ? (S.emailBlock && S.emailBlock.reason === "disposable_email" ? "Use a real email to trade" : "Confirm your email to trade") : AUTH ? "Sign in to trade" : "Sign-in unavailable"; }
   else {
     btn.className = "submit " + (S.side === "buy" ? "long" : "short");
-    btn.textContent = `${S.side === "buy" ? "Long" : "Short"} ${cname(m.name)}${S.type === "limit" ? " at limit" : ""}`;
+    btn.textContent = `${S.side === "buy" ? "Long" : "Short"} ${cname(m.name)}${S.type === "limit" ? " at limit" : ""}${practicing() ? " (practice)" : ""}`;
   }
   $("#unitBtn").textContent = S.unit === "margin" ? "Margin" : S.unit === "usd" ? "Value" : m.name;
   $("#sizeLabel").textContent = S.unit === "coin" ? UNIT_LABEL.coin + m.name : S.unit === "margin" ? `Margin (your money) × ${getLev()}x` : UNIT_LABEL.usd;
@@ -1562,6 +1571,7 @@ async function submitOrder(ev){
   const thesis = !$("#callOptWrap").hidden && $("#callOpt").checked && body.type !== "limit" ? $("#callOptText").value.trim() : "";
   try {
     await act("/api/order", body); $("#size").value = ""; $("#tpIn").value = ""; $("#slIn").value = ""; renderSummary();
+    if (practicing() && !store.get("practiceNudged", false)) { store.set("practiceNudged", true); setTimeout(() => toast("Nice trade. Sign in to trade for the leaderboard with your own $10,000 account. Your practice trades stay in this browser."), 1800); }
     if (thesis) {
       try { const r = await AUTH.postCall(m.name, thesis); toast(r.messages[0], "fill"); $("#callOpt").checked = false; $("#callOptText").value = ""; $("#callOptField").hidden = true; }
       catch (e) { toast("Your order went through, but the call wasn't posted: " + e.message + " You can post it with Call next to the position.", "error"); }
@@ -1891,6 +1901,7 @@ function renderSaveNote(){
     else if (S.user && S.authPhase === "blocked") { text = S.emailBlock && S.emailBlock.reason === "disposable_email" ? "Throwaway email addresses can't be used. Sign out and use your real email, or Google." : "Confirm your email address to start trading."; warn = true; }
     else if (S.user && S.syncError) { text = "Can't reach the Aureous server right now. Retrying…"; warn = true; }
     else if (S.user) text = "Paper money only. Your account lives on the Aureous server, so stops, limits and funding keep running even with this page closed.";
+    else if (AUTH && practicing()) { n.innerHTML = `<b>Practice mode.</b> These trades are saved in this browser only and don't count on the leaderboard. <button class="link-btn" type="button" data-signin>Sign in</button> to get your own $10,000 account, compete for trophies and keep your trades on any device.`; n.classList.remove("warn"); return; }
     else if (AUTH) text = "Sign in to trade. Everyone starts with $10,000 of paper money and competes on the leaderboard.";
     else text = "Sign-in is unavailable right now, so trading is paused.";
     n.textContent = text; n.classList.toggle("warn", warn); return;
@@ -1948,6 +1959,7 @@ async function authBusy(fn){
   try { await fn(); } catch (e) { authMsg(e.message); } finally { btns.forEach(b => b.disabled = false); }
 }
 $("#signInBtn").addEventListener("click", openAuth);
+document.addEventListener("click", e => { if (e.target.closest("[data-signin]") && AUTH) { e.preventDefault(); openAuth(); } });
 $("#authClose").addEventListener("click", () => $("#authDlg").close());
 $("#authProviders").addEventListener("click", e => {
   const b = e.target.closest("[data-provider]"); if (!b) return;
@@ -2847,7 +2859,14 @@ $("#nameForm").addEventListener("submit", async e => {
 window.AureousUI = {
   mode: MODE, toast,
   serverEvent: () => LOCAL ? LOCAL.serverEvent : 0,
-  setRemote(fn){ LOCAL.setRemote(fn); S.syncError = null; reloadAccountView(); },
+  setRemote(fn){
+    if (SERVER_ACCOUNTS && fn) { LOCAL.passive = true; LOCAL.ex.storage = null; LOCAL.setRemote(fn); }     // the real account, on the server
+    else if (SERVER_ACCOUNTS) {                                                                           // signed out: back to practice
+      LOCAL.remote = null; LOCAL.serverEvent = 0; LOCAL.profile = null; LOCAL.events = []; LOCAL.passive = false;
+      LOCAL.ex.attach(LOCAL.practiceStore);
+    } else LOCAL.setRemote(fn);
+    S.syncError = null; reloadAccountView();
+  },
   setConfig,
   adoptRemote(r, opts = {}){
     if (r && r.config) setConfig(r.config);
@@ -2975,6 +2994,7 @@ function loop(fn, ms){ const run = async () => { try { await fn(); } catch (e) {
 <script src="alerts.js"></script>
 <script src="calendar.js"></script>
 <script src="journal.js"></script>
+<script src="tour.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>
