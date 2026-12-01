@@ -568,6 +568,70 @@ td.rank{color:var(--muted);width:56px}
 #cdTrade{font-weight:600;color:var(--text)}
 @media (max-width:899px){.calls{grid-template-columns:1fr}.calls-bar{gap:10px}}
 
+/* ---------- exchange look: flush panels split by hairlines, denser type, quieter labels ---------- */
+:root{--r-panel:0px; --r-ctl:4px; --r-chip:3px}
+html,body{font-size:12.5px}
+.app{gap:1px;padding:0;background:var(--line-soft);grid-template-columns:minmax(0,1fr) 276px 304px}
+.app>*{border-radius:0}
+.topbar{margin:0;height:46px;padding:0 14px;gap:18px;border-bottom:0}
+.wordmark{font-size:15px}
+.mark{width:24px;height:24px}
+.site-nav a{font-size:12.5px;padding:0 10px}
+.site-nav a[aria-current=page]{border-bottom-width:2px}
+.ticker{gap:0;padding:4px 14px 4px 6px;min-height:54px}
+.ticker>*{padding:0 14px;position:relative}
+.ticker>.hstat+.hstat::before,.ticker>.hstat:first-of-type::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--line-soft)}
+.coin-btn{padding:5px 8px 5px 6px;gap:8px}
+.coin-ico{width:24px;height:24px;font-size:10px}
+.coin-name{font-size:15px}
+.px-block{padding-left:4px}
+.bigprice{font-size:17px}
+.px-block small{font-size:10.5px}
+.hstat span:first-child{font-size:10.5px;color:var(--faint);text-decoration:underline dotted var(--line);text-underline-offset:3px}
+.hstat span:last-child{font-size:12px}
+.cal-chip{border-left:0;padding-left:14px}
+.chart-tools{padding:4px 8px;gap:0}
+.chart-tools button{font-size:12px;padding:3px 8px}
+.chart-tools .hint{font-size:11px}
+.ptabs{gap:16px;padding:0 12px}
+.ptabs button{font-size:12px;padding:9px 0 8px}
+.book{font-size:11.5px}
+.bk-head{font-size:10.5px;padding-top:6px;padding-bottom:4px}
+.bk-row,.tr-row{padding:1px 12px;line-height:1.55}
+.bk-row i{top:0;bottom:0;opacity:.55}
+#toasts{gap:6px}
+.toast{font-size:12.5px;padding:8px 11px;border-left-width:2px;border-radius:var(--r-ctl);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@media (min-width:1680px){ .app{grid-template-columns:minmax(0,1fr) 300px 320px} }
+.spread{background:none;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:5px 12px;font-size:11px}
+.spread b{font-size:13px}
+.ticket{padding:12px;gap:11px}
+.seg{padding:2px;gap:2px;border-radius:var(--r-ctl)}
+.seg button{padding:7px;border-radius:3px;font-size:12.5px}
+.ticket .tabs button{font-size:12.5px;padding:0 0 7px}
+.field{gap:5px}
+.field>span,.lev-row span{font-size:11.5px}
+.inp input{padding:8px 10px;font-size:13px}
+.chips button,.lev-chips button{font-size:11px;padding:3px 0}
+.lev-row output{font-size:13px}
+.checks{font-size:12px}
+.summary{font-size:11.5px;gap:4px 10px}
+.summary dt{color:var(--faint)}
+.submit{padding:10px;font-size:13px;border-radius:var(--r-ctl)}
+.acct{padding:12px;gap:9px}
+.equity{font-size:20px}
+.kv{font-size:12px;gap:4px 10px}
+.kv dt{color:var(--faint)}
+.side-foot{font-size:11px}
+table{font-size:12px}
+th{font-size:10.5px;padding:7px 10px 5px;border-bottom:1px solid var(--line-soft)}
+td{padding:6px 10px;border-top:0;border-bottom:1px solid var(--line-soft)}
+tbody tr:last-child td{border-bottom:0}
+.act button{font-size:11.5px;padding:2px 8px}
+.stats div b{font-size:15px}
+.board-head{font-size:12px}
+.board-switch{margin:8px 12px 0}
+dialog{border-radius:8px}
+
 /* ---------- compact layout setting ---------- */
 [data-density=compact] body{font-size:12.5px}
 [data-density=compact] .topbar{height:44px}
