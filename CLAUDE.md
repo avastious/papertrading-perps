@@ -40,7 +40,11 @@ Read `docs/HANDOFF.md` first: what the original claude.ai chat built, decided an
   add each new year's Fed dates), news dots on the chart, monthly seasons with trophies, following traders, trade journal,
   replay of a past day. Alerts/follows reach the browser through the `events` table (kinds `alert`, `follow`).
   Local servers also need `--var CAL_URL:http://127.0.0.1:8500/cal/week.json`; tests use `--var TEST_HOOKS:1` (never in production).
-- Bots were removed for good; the cron job deletes any leftover `bot:` accounts.
+- **House bots** (`worker/bots.js`): 50 accounts trading from the cron job, ordinary names, no BOT tag; the site
+  discloses them (About page, FAQ, leaderboard header). Keep them out of seasons/trophies, clans, calls and admin
+  people-counts. `BOTS=off` removes them; every test server except `bots.check` runs with `--var BOTS:off`.
+- **Practice mode and tour**: signed-out visitors trade on a browser-only practice account (`practicing()` in index.html);
+  `tour.js` shows a first-visit tour. Browser tests set localStorage `aureous.toured`.
 
 ## Testing
 

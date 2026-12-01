@@ -144,7 +144,7 @@ r = await call('/api/leaderboard', C);
 ok(r.j.rows.find(x => x.pid === pidA).trophy === placeA, 'and on the leaderboard');
 r = await call('/api/season', C);
 const newA = r.j.rows.find(x => x.pid === pidA);   // still listed while holding a position
-ok(r.j.season.name !== r.j.last.name && (!newA || Math.abs(newA.return) < 1e-6), 'the new season starts everyone at 0% again', newA && newA.return);
+ok(r.j.season.start >= Date.now() - 120000 && (!newA || Math.abs(newA.return) < 1e-6), 'the new season starts everyone at 0% again', newA && newA.return);
 
 // ---------------- economic calendar
 r = await call('/api/calendar');                        // the first visit starts a read in the background

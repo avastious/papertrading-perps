@@ -292,7 +292,7 @@ export const extrasMethods = {
   async seasonRanking(s) {
     await this.leaderboard();
     const starts = new Map(this.sql.exec("SELECT uid, equity FROM season_start WHERE season = ?", s.id).toArray().map(r => [r.uid, r.equity]));
-    return this.board.rows.map(r => {
+    return this.board.rows.filter(r => !r.bot).map(r => {           // house bots aren't in the season (no trophies)
       const start = starts.get(r.uid) ?? START, ret = start > 0 ? r.equity / start - 1 : 0;
       return {...r, start, return: ret, ranked: Math.abs(ret) > 1e-9 || r.positions > 0};
     }).sort((a, b) => (b.ranked - a.ranked) || b.return - a.return);

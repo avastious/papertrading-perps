@@ -154,6 +154,11 @@ A **Posts** tab beside the order book shows live posts on X and Truth Social fro
 - **Setup:** an X developer account with pay-per-use credits, then its **Bearer Token** as the Cloudflare secret `X_BEARER_TOKEN` (aureous-api → Settings → Variables and Secrets).
 - **API:** `GET /api/posts` (public; each post has `src` "x" or "ts" and its `url`), `GET|POST /api/admin/posts {posts_on, x_on, truth_on, posts_accounts, truth_accounts, posts_cap, refresh}`.
 
+## Practice before signing in, and the tour
+
+- **Practice mode:** visitors who aren't signed in can trade straight away on a practice account saved in their browser (localStorage `aureous.practice`, the same engine as the guest mode). The order button says "(practice)", the account panel explains it doesn't count on the leaderboard, and after the first trade a pop-up suggests signing in. Signing in switches the page to the real server account (practice trades stay in the browser); signing out switches back. Public calls and alerts need an account.
+- **Tour** (`aureous/web/tour.js`): five pop-ups on the first visit (market, margin, leverage, Long/Short, the tabs and leaderboard), remembered in localStorage `aureous.toured`; again from the **Tour** link at the bottom of the trading page or `#tour`. Browser tests set `aureous.toured` so it stays out of their way.
+
 ## Trader tools (alerts, calendar, news on the chart, seasons, following, journal, replay)
 
 Server side in `worker/extras.js` (tables `alerts`, `follows`, `notes`, `season_start`, `seasons`, `cal_events`; column `accounts.trophies`), run by the every-minute cron job; site side in `aureous/web/alerts.js`, `calendar.js`, `journal.js`, `replay.html` and `index.html`.
@@ -170,7 +175,11 @@ Server side in `worker/extras.js` (tables `alerts`, `follows`, `notes`, `season_
 
 ## Bots
 
-The 20 house bots were retired. Any bot account still in the database (user IDs starting `bot:`) is deleted by the cron job within a minute, with its trades, badges and clan membership; nobody can sign in with such an ID.
+50 house bots (`worker/bots.js`, user IDs `bot:h01`…`bot:h50`) trade on real prices with simple strategies (trend, breakout, mean reversion, dip buying, funding, scalping and so on), through the same engine, fees, funding and liquidation as everyone else. Each minute every bot wakes up with some probability and may open, close or flip a position; one that blows up resets itself to $10,000.
+
+- **On the site** they have ordinary names and no BOT tag. The site says plainly that some accounts are bots run by Aureous: a line at the bottom of the About page, a FAQ answer on How it works, and a sentence in the leaderboard's header.
+- **Kept out of:** the monthly season and its trophies, clans, public calls, milestone spotlights, and the admin dashboard's counts of people (the dashboard shows them separately, with a Bots filter). Nobody can sign in with a `bot:` ID.
+- **Switch:** `BOTS=off` in the worker's variables removes them all (with their trades) on the next minute; tests run with `--var BOTS:off`, except `bots.check.mjs` (`--var BOT_WAKE:all` makes every bot act every minute).
 
 ## Live trading (Hyperliquid testnet)
 
@@ -347,7 +356,7 @@ Trading server, run locally against stand-ins for Hyperliquid and Google's signi
 ```bash
 node tests/server/mock-hyperliquid.js &
 npx wrangler dev --test-scheduled --var HL_API_URL:http://127.0.0.1:8500 \
-  --var JWKS_URL:http://127.0.0.1:8500/jwks --var ALLOWED_ORIGINS:http://127.0.0.1:8400 \
+  --var JWKS_URL:http://127.0.0.1:8500/jwks --var ALLOWED_ORIGINS:http://127.0.0.1:8400 --var BOTS:off \
   --var TRUTH_API_URL:http://127.0.0.1:8500/ts --var TRUMP_FEED_URL:http://127.0.0.1:8500/ts/feed &   # Truth Social on the stand-in too
 node tests/server/api.check.mjs          # sign-in, trading, every-minute job, cheating attempts, leaderboard
 node tests/server/milestones.check.mjs   # badges, spotlight, public profiles, hiding trades (run after api.check on a fresh server)
@@ -366,6 +375,8 @@ node tests/server/extras.check.mjs       # alerts (and their emails), following,
                                          #   --var TEST_HOOKS:1 --var CAL_URL:http://127.0.0.1:8500/cal/week.json
                                          #   --var RESEND_API_KEY:re_test_key --var RESEND_API_URL:http://127.0.0.1:8500/resend; see the file)
 node tests/server/extras.browser.cjs     # the same tools in a browser, desktop and phone, plus the replay page (run scripts/dev.sh first)
+node tests/server/practice.browser.cjs   # a first visit: the tour, practice trades before signing in, switching accounts (scripts/dev.sh first)
+node tests/server/bots.check.mjs         # the 50 house bots (fresh server with bots ON: --var BOT_WAKE:all --var TEST_HOOKS:1; see the file)
 node tests/server/email.check.mjs        # real emails, email codes, name rules (needs a .dev.vars pointing email + Firebase admin at the stand-in; see the file's header)
 ```
 
