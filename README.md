@@ -405,4 +405,4 @@ node tests/server/email.check.mjs        # real emails, email codes, name rules 
 ## Third-party
 
 - Charts: [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0), bundled in `aureous/web/`.
-- Fonts: IBM Plex Sans and Cinzel (SIL Open Font License), bundled in `aureous/web/fonts/` so the site works without Google Fonts.
+- Fonts: Inter, IBM Plex Sans and Cinzel (SIL Open Font License), bundled in `aureous/web/fonts/` so the site works without Google Fonts.
