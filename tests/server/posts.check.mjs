@@ -24,7 +24,7 @@ const owner = await tok({ uid: 'posts-owner', name: 'Owner', email: 'owner@examp
 const user = await tok({ uid: 'posts-user', name: 'Someone' });
 
 let r = await call('/api/admin/posts', owner);
-ok(r.status === 200 && r.j.key && r.j.live && r.j.cap === 100 && r.j.accounts.length === 12, 'the X key is seen; on by default with 12 accounts and a cap of 100', `${r.j.accounts.length} accounts, cap ${r.j.cap}`);
+ok(r.status === 200 && r.j.key && r.j.live && r.j.cap === 100 && r.j.accounts.length === 21, 'the X key is seen; on by default with 21 accounts and a cap of 100', `${r.j.accounts.length} accounts, cap ${r.j.cap}`);
 r = await call('/api/admin/posts', user, { posts_on: false });
 ok(r.status === 403, 'only the owner can change posts');
 r = await call('/api/admin/posts', owner, { posts_accounts: 'elonmusk, bad handle!' });

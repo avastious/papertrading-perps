@@ -13,8 +13,10 @@
 // Needs the X_BEARER_TOKEN secret (Cloudflare → aureous-api → Settings → Variables and Secrets).
 // X_API_URL overrides https://api.x.com for tests.
 
-export const DEFAULT_ACCOUNTS = ["elonmusk", "realDonaldTrump", "federalreserve", "SecScottBessent", "NickTimiraos", "BillAckman",
-  "CathieDWood", "chamath", "LizAnnSonders", "KobeissiLetter", "jimcramer", "saylor"];
+// Fast breaking headlines, crypto news, regulators and perps-specific accounts, plus the people whose posts move markets.
+export const DEFAULT_ACCOUNTS = ["DeItaone", "FirstSquawk", "unusual_whales", "zerohedge", "KobeissiLetter", "tier10k", "WatcherGuru",
+  "WuBlockchain", "TheBlock__", "CoinDesk", "CFTC", "SECGov", "federalreserve", "EleanorTerrett", "NickTimiraos", "HyperliquidX",
+  "lookonchain", "SecScottBessent", "realDonaldTrump", "elonmusk", "saylor"];
 export const DEFAULT_CAP = 100, MAX_ACCOUNTS = 40, PRICE_POST = 0.005, PRICE_USER = 0.010;
 const KEEP_MS = 3 * 86400000, KEEP_ROWS = 400, FEED_SIZE = 60, PROFILE_MS = 7 * 86400000;
 const MIN_GAP = 15000, VIEWER_MS = 120000, ALARM_MS = 20000, QUERY_MAX = 480;
