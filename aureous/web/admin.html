@@ -105,6 +105,11 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
   </div>
   <div class="card" style="margin-top:16px"><h2>Clans</h2><div class="list" id="clans"></div></div>
   <div class="card" style="margin-top:16px"><h2>Latest calls</h2><div class="list" id="calls"></div></div>
+  <div class="card" style="margin-top:16px" id="stratCard"><h2>Strategy bots <span class="tag">private · paper only · only you can see this</span></h2>
+    <p class="muted" style="margin:0 0 10px;line-height:1.5">Bots that test a trading strategy with simulated orders on live public prices. They never place real orders, hold no keys and are never shown to traders, on the leaderboard or anywhere else.</p>
+    <div style="overflow-x:auto"><table id="stratBoard"></table></div>
+    <div id="stratDetail" style="margin-top:14px"></div>
+  </div>
   <div class="card" style="margin-top:16px" id="postsCard"><h2>Posts from X and Truth Social</h2>
     <label class="switch-row"><input type="checkbox" id="poOn"><span><b>Show live posts on the trade screen</b>
       <small>A Posts tab beside the order book shows new posts from the accounts below, checked every minute (every 20 to 30 seconds while someone is watching). Reposts and replies are skipped. Turning this off stops reading both sites and hides the tab.</small></span></label>
@@ -192,7 +197,7 @@ function renderWho(){
 }
 
 async function load(){
-  try { data = await call("/api/admin/overview"); render(); loadCalls(); loadPosts(); }
+  try { data = await call("/api/admin/overview"); render(); loadCalls(); loadPosts(); loadStrategies(); }
   catch (e) {
     clearInterval(timer);
     if (e.status === 403) gate("This page is for the site owner", "You're signed in with an account that isn't allowed to see the admin dashboard.", `<button class="btn" id="sw">Sign in with a different account</button>`), $("#sw").onclick = () => backend.signOut();
@@ -287,6 +292,70 @@ $("#saveBuilder").addEventListener("click", async () => {
   try { const r = await call("/api/admin/settings", {builder: $("#setBuilder").value.trim(), builder_fee: Math.round(fee * 1000)}); toast(r.messages.join(" ")); await load(); }
   catch (err) { toast(err.message); }
 });
+// private strategy bots (paper only): see worker/strategies/weekend-bounce-live.js
+let strat = null;
+async function loadStrategies(){
+  try { strat = await call("/api/admin/strategies"); } catch (e) { $("#stratDetail").innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
+  renderStrategies();
+}
+const sUsd = x => x == null ? "–" : (x > 0 ? "+" : "") + usd(x);
+const sPct = x => x == null ? "–" : (x * 100).toFixed(1) + "%";
+const sPx = x => x == null ? "–" : Number(x).toLocaleString("en-US", {maximumFractionDigits: 1});
+const STRAT_LABEL = {PLACED: "waiting for fill", OPEN: "open", FILLED: "closed", MISSED: "missed", SKIPPED_DOWNTIME: "skipped (downtime)", SKIPPED_PAUSED: "skipped (paused)", SKIPPED_STALE: "skipped (stale data)"};
+function stratPeriods(rows){
+  if (!rows.length) return `<div class="muted">Nothing yet.</div>`;
+  return `<table><thead><tr><th class="l">Period</th><th>Signals</th><th>Filled</th><th>Missed</th><th>Skipped</th><th>Win rate</th><th>Avg win</th><th>Avg loss</th><th>Gross</th><th>After fees</th><th>After fees and funding</th><th>Replay</th><th>Drawdown</th><th>Without best 5</th></tr></thead><tbody>` +
+    rows.map(p => `<tr><td class="l">${esc(p.period)}</td><td>${p.signals}</td><td>${p.filled}</td><td>${p.missed}</td><td>${p.skipped}</td><td>${sPct(p.winRate)}</td><td>${sUsd(p.avgWin)}</td><td>${sUsd(p.avgLoss)}</td>
+      <td class="${cls(p.gross)}">${sUsd(p.gross)}</td><td class="${cls(p.afterFees)}">${sUsd(p.afterFees)}</td><td class="${cls(p.net)}"><b>${sUsd(p.net)}</b></td><td class="${cls(p.replayNet || 0)}">${sUsd(p.replayNet)}</td>
+      <td>${sUsd(p.drawdown)}</td><td>${sUsd(p.withoutBest5)}</td></tr>`).join("") + `</tbody></table>`;
+}
+function stratLog(list){
+  if (!list.length) return `<div class="muted">No signals yet. Signals need a high-volume weekend sell-off, so weeks can pass without one.</div>`;
+  const pair = b => b ? sPx(b.bestBid) + " / " + sPx(b.bestAsk) : "–";
+  return `<table><thead><tr><th class="l">Signal time T</th><th class="l">Status</th><th>Spike</th><th>Peak</th><th>Move</th><th>P / order</th><th>HL bid / ask at T</th><th>Binance at T</th><th>Filled</th><th>X</th><th>HL bid / ask at X</th><th>Binance at X</th><th>Exit</th><th>Fees</th><th>Funding</th><th>Gross</th><th>After fees</th><th>Net</th><th>If filled exactly</th><th>Replay</th></tr></thead><tbody>` +
+    list.map(t => `<tr title="${esc((t.notes || []).join(" · "))}"><td class="l">${when(t.T)}</td>
+      <td class="l ${t.status === "FILLED" ? (t.net > 0 ? "up" : "down") : ""}">${esc(STRAT_LABEL[t.status] || t.status)}${t.notes && t.notes.length ? " *" : ""}</td>
+      <td>${when(t.spikeStart)} to ${when(t.spikeEnd)}</td><td>${t.peak != null ? t.peak.toFixed(1) + "x" : "–"}</td><td>${t.move != null ? (t.move * 100).toFixed(2) + "%" : "–"}</td>
+      <td>${sPx(t.P)}${t.orderPx != null && t.orderPx !== t.P ? " / " + sPx(t.orderPx) : ""}</td><td>${pair(t.bookAtT)}</td><td>${sPx(t.binanceAtT)}</td>
+      <td>${t.fillTime ? when(t.fillTime) : "–"}</td><td>${when(t.X)}</td><td>${pair(t.bookAtX)}</td><td>${sPx(t.binanceAtX)}</td>
+      <td>${t.exitPx != null ? sPx(t.exitPx) + " " + esc(t.exitType) : "–"}</td><td>${t.fees != null ? usd(t.fees) : "–"}</td><td>${t.funding != null ? usd(t.funding) : "–"}</td>
+      <td class="${cls(t.gross || 0)}">${sUsd(t.gross)}</td><td class="${cls(t.afterFees || 0)}">${sUsd(t.afterFees)}</td><td class="${cls(t.net || 0)}"><b>${sUsd(t.net)}</b></td>
+      <td>${sUsd(t.ideal)}</td><td>${t.replay ? (t.replay.status === "FILLED" ? sUsd(t.replay.net) : esc(t.replay.status.toLowerCase())) : "–"}</td></tr>`).join("") + `</tbody></table>`;
+}
+function renderStrategies(){
+  const s = strat; if (!s) return;
+  $("#stratBoard").innerHTML = `<thead><tr><th class="l">Bot</th><th>Status</th><th>Signals</th><th>Filled</th><th>Missed</th><th>Win rate</th><th>Gross</th><th>After fees</th><th>After fees and funding</th><th>Drawdown</th><th class="l">Verdict</th></tr></thead><tbody>` +
+    s.leaderboard.map(b => `<tr><td class="l"><b>${esc(b.name)}</b> <span class="muted">${esc(b.coin)} perp</span></td><td class="${b.status === "running" ? "up" : "down"}">${esc(b.status)}</td><td>${b.signals}</td><td>${b.filled}</td><td>${b.missed}</td><td>${sPct(b.winRate)}</td>
+      <td class="${cls(b.gross)}">${sUsd(b.gross)}</td><td class="${cls(b.afterFees)}">${sUsd(b.afterFees)}</td><td class="${cls(b.net)}"><b>${sUsd(b.net)}</b></td><td class="${cls(b.drawdown)}">${sUsd(b.drawdown)}</td>
+      <td class="l">${b.sampleTooSmall ? `<span class="muted">sample too small (${b.filled} of 50 trades)</span>` : "see below"}</td></tr>`).join("") + `</tbody>`;
+  const st = s.status, r = st.report, n = r.net, unseen = s.alerts.filter(a => !a.seen).length;
+  const fresh = k => st.feeds[k] ? `${esc(k)} ${ago(st.feeds[k] + 15 * 60000)}` : `${esc(k)} none yet`;
+  const verdict = n.sampleTooSmall ? `<b>Sample too small.</b> No conclusions before 50 filled trades (${n.filled} so far).`
+    : `Average per trade after costs <b class="${cls(n.meanPerTrade)}">${sUsd(n.meanPerTrade)}</b>, 95% confidence interval ${sUsd(n.ci95[0])} to ${sUsd(n.ci95[1])}` +
+      (n.ci95[0] > 0 ? " (above zero)." : n.ci95[1] < 0 ? " (below zero)." : " (includes zero: not yet distinguishable from no edge).");
+  const state = st.paused ? `<span class="down"><b>New entries paused:</b> ${esc(st.pauseReason)}.</span> <button class="btn sm" id="stratResume">Resume new entries</button>`
+    : st.stale ? `<span class="down"><b>Data stale:</b> ${esc(st.stale.what)} since ${when(st.stale.since)}. No new trades until it's back.</span>`
+    : st.on ? `<span class="up">Running.</span> Last check ${ago(st.lastRun)}. Latest candles: ${fresh("binance")}, ${fresh("coinbase")}, ${fresh("hl")}. ${num(st.hlCandlesSaved)} Hyperliquid candles saved.`
+    : `<span class="down">Switched off (STRATEGIES=off).</span>`;
+  $("#stratDetail").innerHTML = `
+    <div class="list" style="margin-bottom:12px">
+      <div><b>${esc(st.bot.name)}</b>: buys $${st.config.notional} of BTC (paper) after a high-volume weekend sell-off fades, and exits 4 hours later. Signals come from Binance and Coinbase spot volume; prices, fills and PnL from Hyperliquid's BTC perp.</div>
+      <div>${state}</div>
+      <div>${verdict}</div>
+      <div class="muted">After fees and funding (the headline): <b class="${cls(n.total)}">${sUsd(n.total)}</b> · gross ${sUsd(r.gross.total)} · after fees ${sUsd(r.afterFees.total)} · drawdown ${sUsd(n.maxDrawdown)} · win rate ${sPct(n.winRate)} · average win ${sUsd(n.avgWin)} · average loss ${sUsd(n.avgLoss)} · without the best 5 trades ${sUsd(n.withoutBest5)} · peak capital used ${usd(n.peakCapital)} · missed fills would have made ${sUsd(n.missedCost)}</div>
+      <div class="muted">Review rules (fixed): new entries pause at $${st.config.drawdownPause} paper drawdown; no conclusions before 50 filled trades; it never switches to real money.</div>
+    </div>
+    <h2 style="margin-top:14px">Alerts ${unseen ? `<span class="tag" style="color:var(--short)">${unseen} new</span> <button class="btn sm" id="stratSeen">Mark read</button>` : ""}</h2>
+    <div class="list">${s.alerts.slice(0, 12).map(a => `<div${a.seen ? ' class="muted"' : ""}><span class="tag" style="margin:0 6px 0 0">${esc(a.kind)}</span>${when(a.at)}: ${esc(a.msg)}</div>`).join("") || `<div class="muted">No alerts yet.</div>`}</div>
+    <h2 style="margin-top:16px">Weekly</h2><div style="overflow-x:auto">${stratPeriods(s.weekly)}</div>
+    <h2 style="margin-top:16px">Monthly</h2><div style="overflow-x:auto">${stratPeriods(s.monthly)}</div>
+    <h2 style="margin-top:16px">Every signal <span class="muted" style="font-weight:400">(times in your time zone; * = a note, point at the row)</span></h2><div style="overflow-x:auto">${stratLog(s.log)}</div>`;
+  const resume = $("#stratResume");
+  if (resume) resume.onclick = async () => { try { strat = await call("/api/admin/strategies", {action: "resume"}); toast(strat.messages[0]); renderStrategies(); } catch (e) { toast(e.message); } };
+  const seen = $("#stratSeen");
+  if (seen) seen.onclick = async () => { try { strat = await call("/api/admin/strategies", {action: "seen"}); renderStrategies(); } catch (e) { toast(e.message); } };
+}
+
 // posts from X and Truth Social: which accounts, X's daily cap, and what X is costing (see worker/posts.js)
 let posts = null;
 async function loadPosts(){

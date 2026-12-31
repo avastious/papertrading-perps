@@ -43,6 +43,12 @@ Read `docs/HANDOFF.md` first: what the original claude.ai chat built, decided an
 - **House bots** (`worker/bots.js`): 50 accounts trading from the cron job, ordinary names, no BOT tag; the site
   discloses them (About page, FAQ, leaderboard header). Keep them out of seasons/trophies, clans, calls and admin
   people-counts. `BOTS=off` removes them; every test server except `bots.check` runs with `--var BOTS:off`.
+- **Strategy bots (private, paper only)**: `worker/strategies/` — the BTC weekend sell-off bounce. `weekend-bounce.js` holds every
+  rule and is shared by the replay (`tools/weekend-bounce/replay.mjs`, Tests A and B must keep matching) and the live bot
+  (`weekend-bounce-live.js`, run from the cron, own `wb_*` tables). Simulated orders only: never add order, key or signature code,
+  never switch it to real money. Owner-only results on the admin page (`/api/admin/strategies`); keep it off the public leaderboard,
+  seasons and people counts. `STRATEGIES=off` stops it; test servers use `--var STRATEGIES:off` except `strategy.check`.
+  The NYSE calendar runs to 2030 (`make_nyse_calendar.py` regenerates it); the bot refuses dates past it.
 - **Practice mode and tour**: signed-out visitors trade on a browser-only practice account (`practicing()` in index.html);
   `tour.js` shows a first-visit tour. Browser tests set localStorage `aureous.toured`.
 

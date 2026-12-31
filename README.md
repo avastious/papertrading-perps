@@ -377,6 +377,8 @@ node tests/server/extras.check.mjs       # alerts (and their emails), following,
 node tests/server/extras.browser.cjs     # the same tools in a browser, desktop and phone, plus the replay page (run scripts/dev.sh first)
 node tests/server/practice.browser.cjs   # a first visit: the tour, practice trades before signing in, switching accounts (scripts/dev.sh first)
 node tests/server/bots.check.mjs         # the 50 house bots (fresh server with bots ON: --var BOT_WAKE:all --var TEST_HOOKS:1; see the file)
+# strategy.check needs a fresh server with --var BOTS:off --var TEST_HOOKS:1 --var BINANCE_URL:http://127.0.0.1:8500/binance --var COINBASE_URL:http://127.0.0.1:8500/coinbase
+API=http://127.0.0.1:8788 node tests/server/strategy.check.mjs   # live paper strategy bot: signals, fills, exits, restarts, downtime, stale data, drawdown pause, privacy
 node --test tests/weekend-bounce.test.mjs  # BTC weekend-bounce paper strategy: future candles, DST, NYSE holidays, fills, rounding, funding
 python3 tools/weekend-bounce/fetch_data.py && node tools/weekend-bounce/replay.mjs both   # its replay Tests A and B (downloads candles first)
 node tests/server/email.check.mjs        # real emails, email codes, name rules (needs a .dev.vars pointing email + Firebase admin at the stand-in; see the file's header)

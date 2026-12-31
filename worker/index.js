@@ -73,6 +73,10 @@ export default {
       if (url.pathname === "/api/season" && req.method === "GET") return reply(await ex.seasonBoard(user ? user.uid : null));
       if (url.pathname === "/api/calendar" && req.method === "GET") return reply(await ex.calendar());
       if (env.TEST_HOOKS === "1" && url.pathname === "/api/test/season-end" && req.method === "POST") return reply({ok: true, season: await ex.ensureSeason(Date.now(), true)});
+      if (env.TEST_HOOKS === "1" && url.pathname === "/api/test/strategy-run" && req.method === "POST") {
+        let b = {}; try { b = JSON.parse(await req.text() || "{}"); } catch {}
+        return reply({ok: true, ...(await ex.wbTick(+b.now || Date.now()))});
+      }
       if (env.TEST_HOOKS === "1" && url.pathname === "/api/test/calendar" && req.method === "POST") return reply({ok: true, ...(await ex.fetchCalendar(true))});
       if (url.pathname === "/api/posts" && req.method === "GET") return reply(await ex.postsFeed(url.searchParams.get("after") || ""));
       if (url.pathname === "/api/clans" && req.method === "GET") return reply(await ex.clans(user ? user.uid : null));
@@ -117,6 +121,12 @@ export default {
           return reply(await ex.adminSettings(b));
         }
         if (url.pathname === "/api/admin/posts" && req.method === "GET") return reply(await ex.postsStatus());
+        // private strategy bots (paper only): owner-only leaderboard, logs and alerts
+        if (url.pathname === "/api/admin/strategies" && req.method === "GET") return reply(await ex.strategiesAdmin());
+        if (url.pathname === "/api/admin/strategies" && req.method === "POST") {
+          let b = {}; try { b = JSON.parse(await req.text() || "{}"); } catch {}
+          return reply(await ex.strategiesAction(b));
+        }
         if (url.pathname === "/api/admin/posts" && req.method === "POST") {
           let b = {}; try { b = JSON.parse(await req.text() || "{}"); } catch {}
           return reply(await ex.adminPosts(b));

@@ -37,6 +37,11 @@ function info(q) {
     return [...Array(30)].map((_, i) => { const side = (i * 7 + Math.floor(now / 4000)) % 3 ? 'B' : 'A';
       return { coin: q.coin, side, px: String(r(p * (1 + (side === 'B' ? 1 : -1) * 0.00004 * (i % 4)), d)), sz: String(r((0.05 + ((i * 37) % 23) / 7) * 2000 / Math.max(p, 1) + 0.001, 4)), time: now - i * 1700 - 300, hash: '0x', tid: i }; });
   }
+  if (q.type === 'candleSnapshot' && WBS.hl && q.req.coin === 'BTC') {
+    const { startTime, endTime } = q.req;
+    return WBS.hl.filter(k => k[0] >= startTime && k[0] <= endTime).map(k => ({ t: k[0], T: k[0] + 899999, s: 'BTC', i: '15m', o: String(k[1]), h: String(k[2]), l: String(k[3]), c: String(k[4]), v: String(k[5]), n: 10 }));
+  }
+  if (q.type === 'fundingHistory' && WBS.funding && q.coin === 'BTC') return WBS.funding.filter(f => f.time >= q.startTime).slice(0, 500).map(f => ({ coin: 'BTC', fundingRate: String(f.rate), premium: '0', time: f.time }));
   if (q.type === 'candleSnapshot') {
     const { coin, interval, startTime, endTime } = q.req;
     const step = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 }[interval];
@@ -200,6 +205,10 @@ function tsApi(u) {
 // A stand-in for the economic calendar feed (nfs.faireconomy.media/ff_calendar_thisweek.json): GET /cal/week.json.
 // Tests replace the week's events with POST /cal/set [{title, country, date, impact, forecast, previous}, ...]; /cal/log counts reads.
 const CAL = { events: [], reads: 0 };
+// A stand-in for the strategy bot's feeds: Binance spot klines (/binance/api/v3/klines), Coinbase spot candles
+// (/coinbase/products/BTC-USD/candles) and, once a scenario is loaded, Hyperliquid BTC candles and funding.
+// POST /wb/scenario {binance, coinbase, hl: [[t,o,h,l,c,v],...], funding: [{time, rate}]}; /wb/reset clears it.
+const WBS = { binance: [], coinbase: [], hl: null, funding: null };
 http.createServer((req, res) => {
   let body = ''; req.on('data', c => body += c); req.on('end', () => {
     const u = new URL(req.url, 'http://x');
@@ -234,6 +243,16 @@ http.createServer((req, res) => {
     if (u.pathname === '/cal/week.json') { CAL.reads++; return send(CAL.events); }
     if (u.pathname === '/cal/set') { CAL.events = JSON.parse(body || '[]'); return send({ ok: true }); }
     if (u.pathname === '/cal/log') return send({ reads: CAL.reads });
+    if (u.pathname === '/wb/scenario') { Object.assign(WBS, JSON.parse(body || '{}')); return send({ ok: true }); }
+    if (u.pathname === '/wb/reset') { WBS.binance = []; WBS.coinbase = []; WBS.hl = null; WBS.funding = null; return send({ ok: true }); }
+    if (u.pathname === '/binance/api/v3/klines') {
+      const from = +u.searchParams.get('startTime') || 0, n = +u.searchParams.get('limit') || 500;
+      return send(WBS.binance.filter(k => k[0] >= from).slice(0, n).map(k => [k[0], String(k[1]), String(k[2]), String(k[3]), String(k[4]), String(k[5]), k[0] + 899999, '0', 1, '0', '0', '0']));
+    }
+    if (u.pathname === '/coinbase/products/BTC-USD/candles') {
+      const from = Date.parse(u.searchParams.get('start')), to = Date.parse(u.searchParams.get('end'));
+      return send(WBS.coinbase.filter(k => k[0] >= from && k[0] <= to).reverse().map(k => [k[0] / 1000, k[3], k[2], k[1], k[4], k[5]]));
+    }
     if (u.pathname === '/tn/info') return send(tnInfo(JSON.parse(body)));
     if (u.pathname === '/tn/exchange') return send(tnExchange(JSON.parse(body)));
     if (u.pathname === '/tn/fund') { TN.user = u.searchParams.get('user').toLowerCase(); tnAcct(TN.user).usdc += +(u.searchParams.get('amount') || 1000); return send({ ok: true }); }

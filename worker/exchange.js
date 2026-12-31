@@ -14,6 +14,7 @@ import {GoogleAdmin} from "./google-admin.js";
 import {setupCalls, callMethods} from "./calls.js";
 import {setupPosts, postsMethods} from "./posts.js";
 import {setupExtras, extrasMethods} from "./extras.js";
+import {setupWeekendBounce, weekendBounceMethods} from "./strategies/weekend-bounce-live.js";
 
 const {HyperliquidClient, PaperExchange, LocalApp, PaperError, APIError, TIERS, SPOTLIGHT_MS} = globalThis.Aureous;
 
@@ -90,6 +91,7 @@ export class Exchange extends DurableObject {
     setupCalls(this.sql);
     setupPosts(this.sql);
     setupExtras(this.sql);
+    setupWeekendBounce(this.sql);
     this.sweepNames();
     for (const r of this.sql.exec("SELECT uid FROM accounts WHERE pid IS NULL").toArray()) this.sql.exec("UPDATE accounts SET pid = ? WHERE uid = ?", newPid(), r.uid);
     this.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS accounts_pid ON accounts(pid)");
@@ -812,7 +814,9 @@ export class Exchange extends DurableObject {
     let alerts = null, calendar = null;
     try { alerts = await this.checkPriceAlerts(); } catch (e) { console.error("alerts", e.message); }
     try { calendar = await this.fetchCalendar(); } catch (e) { console.error("calendar", e.message); }
-    return {ok: true, active: rows.length, processed, failed, bots, posts, alerts, calendar, season};
+    let strategy = null;
+    try { strategy = await this.wbTick(); } catch (e) { console.error("strategy", e.message); }
+    return {ok: true, active: rows.length, processed, failed, bots, posts, alerts, calendar, season, strategy};
   }
 
   // ------------------------------------------------------------------ house bots (see bots.js)
@@ -878,4 +882,4 @@ export class Exchange extends DurableObject {
     } catch { return null; }
   }
 }
-Object.assign(Exchange.prototype, callMethods, postsMethods, extrasMethods);
+Object.assign(Exchange.prototype, callMethods, postsMethods, extrasMethods, weekendBounceMethods);
