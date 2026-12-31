@@ -10,3 +10,4 @@ account.json
 .wrangler/
 node_modules/
 .dev.vars
+tools/weekend-bounce/.cache/
