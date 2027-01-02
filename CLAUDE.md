@@ -23,9 +23,14 @@ Read `docs/HANDOFF.md` first: what the original claude.ai chat built, decided an
   (`{xyz: "*", io: ["ANTH"]}` — every trade.xyz stock/index, and Anthropic pre-IPO). Display names in
   `MARKET_LABELS`; ticker clashes show as "TICKER (dex)". Builder lists refresh at most every 10s
   because Hyperliquid rate-limits per IP (metaAndAssetCtxs weighs 20).
-- **Live mode** (testnet): `aureous/web/live.js` + bundled `aureous/web/vendor/hl-live.js`
-  (built by `scripts/build_live.sh` from `scripts/live-entry.js`, @nktkas/hyperliquid + viem).
-  Agent key in localStorage `aureous.live.v1`; builder fee set in the admin dashboard.
+- **Live trading** (Aureous as a Hyperliquid frontend): `aureous/web/live.js` + bundled `aureous/web/vendor/hl-live.js`
+  (built by `scripts/build_live.sh` from `scripts/live-entry.js`, @nktkas/hyperliquid + viem). Two sections in the top bar:
+  Paper trading (email/Google sign-in) and Live trading (wallet is the sign-in; email sign-in, leaderboard, calls, clans hidden).
+  The admin picks Off / Testnet / Mainnet (real money); every order carries the builder fee. Agent key per network in localStorage
+  `aureous.live.v1` (`keys.mainnet`/`keys.testnet`). Builder (HIP-3) markets use asset 100000 + group*10000 + index, their own
+  balance and isolated margin. Real-money orders are always confirmed. `worker/live-regions.js` hides live trading from the US,
+  Ontario and sanctioned places (Cloudflare country); keep that list in line with Hyperliquid's terms. Never change a trader's
+  Hyperliquid account settings (e.g. abstraction modes) without them choosing it. Test: `NET=mainnet node tests/server/live.browser.cjs`.
 - **Look**: bg #0C0D10, panel #131418, text #ECE8E1, gold #D1A85A, long #26B58A, short #E5575E.
   Cinzel for the wordmark only, Inter everywhere else (mostly regular weight, exchange-style; IBM Plex Sans is the fallback). Themes/accents in `aureous/web/theme.js`.
 - **Posts from X**: `worker/posts.js` reads X's API (pay-per-use, $0.005/post) on the cron and a 20s DO alarm while
@@ -81,6 +86,6 @@ server: `npx wrangler dev --port 8788 --persist-to <empty dir> ...` with the sam
   `trades.json` (names hidden), `sound.py` makes the music. Needs real candles in
   `tools/tiktok/candles/<id>.json` (`[[t,o,h,l,c,v],...]` from Hyperliquid candleSnapshot), then
   `python3 render.py <id>`. The plan was 5 videos uploaded to TikTok as "Only me" first.
-- Live mode has only been tested against the stand-in; do a real testnet round trip.
+- Live trading has only been tested against the stand-in (signatures checked with Hyperliquid's SDK); do a small real round trip on mainnet and testnet.
 - Brand files: `brand/linkedin/` (LinkedIn logo/cover for Aureous and Aureous Research),
   `brand/gold/` (metallic gold coin and lockup), `brand/canvas/` (the design canvas source).

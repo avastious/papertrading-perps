@@ -14,6 +14,7 @@ import {GoogleAdmin} from "./google-admin.js";
 import {setupCalls, callMethods} from "./calls.js";
 import {setupPosts, postsMethods} from "./posts.js";
 import {setupExtras, extrasMethods} from "./extras.js";
+import {LIVE_NETS} from "./live-regions.js";
 import {setupWeekendBounce, weekendBounceMethods} from "./strategies/weekend-bounce-live.js";
 
 const {HyperliquidClient, PaperExchange, LocalApp, PaperError, APIError, TIERS, SPOTLIGHT_MS} = globalThis.Aureous;
@@ -504,11 +505,13 @@ export class Exchange extends DurableObject {
     if (!this.settingsCache) this.settingsCache = Object.fromEntries(this.sql.exec("SELECT key, value FROM settings").toArray().map(r => [r.key, JSON.parse(r.value)]));
     return key in this.settingsCache ? this.settingsCache[key] : fallback;
   }
-  // Live trading: real orders sent from the trader's own wallet to Hyperliquid. Only Hyperliquid's test network
-  // ("testnet", play money) can be switched on here; real-money trading needs a code change and legal advice first.
+  // Live trading: Aureous as a Hyperliquid frontend. Orders go from the trader's own wallet straight to Hyperliquid,
+  // on "mainnet" (real money) or "testnet" (test money), as the owner picks. Visitors from places Hyperliquid itself
+  // refuses never see live trading: index.js swaps it for "blocked" on every reply (see live-regions.js).
   config() {
+    const live = this.setting("live", "off");
     return {ok: true, over_cap: this.setting("over_cap", true), max_leverage: globalThis.Aureous.MAX_LEVERAGE,
-            live: this.setting("live", "off"), builder: this.setting("builder", ""), builder_fee: this.setting("builder_fee", 50),
+            live, builder: this.setting("builder", ""), builder_fee: this.setting("builder_fee", 50),
             posts: this.postsOn(), alert_email: !!this.mailer};
   }
   putSetting(key, value) {
@@ -517,7 +520,7 @@ export class Exchange extends DurableObject {
   }
   adminSettings(body) {
     const messages = [];
-    if (body.live !== undefined && !["off", "testnet"].includes(body.live)) return {ok: false, status: 400, error: "Live trading can only be off or on Hyperliquid's testnet."};
+    if (body.live !== undefined && !LIVE_NETS.includes(body.live)) return {ok: false, status: 400, error: "Live trading can be off, on Hyperliquid's testnet, or on Hyperliquid's mainnet."};
     if (body.builder !== undefined && String(body.builder).trim() && !/^0x[0-9a-fA-F]{40}$/.test(String(body.builder).trim())) return {ok: false, status: 400, error: "The builder address should be a wallet address: 0x followed by 40 letters and numbers."};
     if (body.builder_fee !== undefined && !(Math.round(Number(body.builder_fee)) >= 0 && Math.round(Number(body.builder_fee)) <= 100)) return {ok: false, status: 400, error: "The builder fee must be between 0% and 0.1% (Hyperliquid's limit for perps)."};
     if (typeof body.over_cap === "boolean") {
@@ -525,9 +528,9 @@ export class Exchange extends DurableObject {
       messages.push(body.over_cap ? `Leverage up to ${globalThis.Aureous.MAX_LEVERAGE}x is on for every market.` : "Leverage is back to each market's Hyperliquid limit. Positions already open keep their leverage.");
     }
     if (body.live !== undefined) {
-      if (!["off", "testnet"].includes(body.live)) return {ok: false, status: 400, error: "Live trading can only be off or on Hyperliquid's testnet."};
       this.putSetting("live", body.live);
-      messages.push(body.live === "testnet" ? "Live trading is on, using Hyperliquid's testnet (play money). Traders see a Paper / Live switch on the order form." : "Live trading is off. The Paper / Live switch is hidden.");
+      messages.push(body.live === "mainnet" ? "Live trading is on with real money on Hyperliquid. Traders see a Paper / Live switch on the order form (except in places Hyperliquid blocks)."
+        : body.live === "testnet" ? "Live trading is on, using Hyperliquid's testnet (play money). Traders see a Paper / Live switch on the order form." : "Live trading is off. The Paper / Live switch is hidden.");
     }
     if (body.builder !== undefined) {
       const b = String(body.builder).trim();

@@ -58,16 +58,20 @@ function info(q) {
 // A small stand-in for Hyperliquid's testnet (live trading): /tn/info and /tn/exchange.
 // It doesn't check signatures (tests check those against the official SDK); every request is logged at /tn/log.
 const TN = { meta: [['BTC', 5, 40], ['ETH', 4, 25], ['SOL', 2, 20], ['HYPE', 2, 10]], user: null, agents: {}, builderFee: {}, accounts: {}, log: [], oid: 1 };
+// one builder group (HIP-3) like the real one: "xyz" is group 1, its markets are isolated margin only and it has its own balance
+const TN_DEX = { xyz: [['xyz:NVDA', 3, 10]] };
+const tnCoin = a => a >= 100000 ? TN_DEX.xyz[a - 110000] : TN.meta[a];           // asset number -> [coin, szDec, maxLev]
+const acctKey = (u, coin) => coin.includes(':') ? u + '|' + coin.split(':')[0] : u;
 const tnMid = c => px[c] * 1.002;                                  // testnet prices differ a little from mainnet
-const tnAcct = u => TN.accounts[u] || (TN.accounts[u] = { usdc: 0, pos: {}, lev: {}, orders: [], fills: [] });
+const tnAcct = u => TN.accounts[u] || (TN.accounts[u] = { usdc: 0, pos: {}, lev: {}, cross: {}, orders: [], fills: [] });
 function tnState(u) {
   const a = tnAcct(u); let upnl = 0, ntl = 0, used = 0;
   const assetPositions = Object.entries(a.pos).filter(([, p]) => p.szi).map(([coin, p]) => {
     const mid = tnMid(coin), val = Math.abs(p.szi) * mid, pnl = (mid - p.entry) * p.szi, m = val / p.lev;
     upnl += pnl; ntl += val; used += m;
     return { type: 'oneWay', position: { coin, szi: String(p.szi), entryPx: String(p.entry), positionValue: String(val), unrealizedPnl: String(pnl),
-      returnOnEquity: String(pnl / (Math.abs(p.szi) * p.entry / p.lev)), liquidationPx: null, leverage: { type: 'cross', value: p.lev }, marginUsed: String(m),
-      maxLeverage: TN.meta.find(x => x[0] === coin)[2], cumFunding: { allTime: '0', sinceOpen: '0', sinceChange: '0' } } };
+      returnOnEquity: String(pnl / (Math.abs(p.szi) * p.entry / p.lev)), liquidationPx: null, leverage: { type: coin.includes(':') ? 'isolated' : 'cross', value: p.lev }, marginUsed: String(m),
+      maxLeverage: (TN.meta.find(x => x[0] === coin) || TN_DEX.xyz.find(x => x[0] === coin))[2], cumFunding: { allTime: '0', sinceOpen: '0', sinceChange: '0' } } };
   });
   const av = a.usdc + upnl;
   return { marginSummary: { accountValue: String(av), totalNtlPos: String(ntl), totalRawUsd: String(a.usdc), totalMarginUsed: String(used) },
@@ -75,15 +79,25 @@ function tnState(u) {
     crossMaintenanceMarginUsed: String(used / 2), withdrawable: String(Math.max(0, av - used)), assetPositions, time: Date.now() };
 }
 function tnInfo(q) {
+  TN.infoLog = TN.infoLog || []; TN.infoLog.push(q.type + (q.dex ? ':' + q.dex : ''));
+  if (q.type === 'perpDexs') return [null, { name: 'xyz', fullName: 'XYZ', deployer: '0x0000000000000000000000000000000000000001' }];
+  if (q.dex === 'xyz') {
+    if (q.type === 'meta') return { universe: TN_DEX.xyz.map(([name, szDecimals, maxLeverage]) => ({ name, szDecimals, maxLeverage, onlyIsolated: true, marginMode: 'noCross' })) };
+    if (q.type === 'allMids') return Object.fromEntries(TN_DEX.xyz.map(([c]) => [c, String(+tnMid(c).toPrecision(6))]));
+    if (q.type === 'clearinghouseState') return tnState(q.user.toLowerCase() + '|xyz');
+    if (q.type === 'openOrders') return tnAcct(q.user.toLowerCase() + '|xyz').orders;
+    return null;
+  }
   if (q.type === 'meta') return { universe: TN.meta.map(([name, szDecimals, maxLeverage]) => ({ name, szDecimals, maxLeverage })) };
   if (q.type === 'allMids') return Object.fromEntries(TN.meta.map(([c]) => [c, String(+tnMid(c).toPrecision(6))]));
   if (q.type === 'clearinghouseState') return tnState(q.user.toLowerCase());
   if (q.type === 'openOrders') return tnAcct(q.user.toLowerCase()).orders;
-  if (q.type === 'userFills') return tnAcct(q.user.toLowerCase()).fills;
+  if (q.type === 'userFills') return [...tnAcct(q.user.toLowerCase()).fills, ...tnAcct(q.user.toLowerCase() + '|xyz').fills].sort((a, b) => b.time - a.time);
   if (q.type === 'maxBuilderFee') return TN.builderFee[q.user.toLowerCase() + q.builder.toLowerCase()] || 0;
   return null;
 }
 function tnFill(u, coin, isBuy, sz, pxl, builder) {
+  u = acctKey(u, coin);
   const a = tnAcct(u), p = a.pos[coin] || (a.pos[coin] = { szi: 0, entry: 0, lev: a.lev[coin] || 20 });
   const d = isBuy ? sz : -sz, before = p.szi; let realized = 0;
   if (before && Math.sign(before) !== Math.sign(d)) { const closed = Math.min(Math.abs(before), sz); realized = (pxl - p.entry) * closed * Math.sign(before); }
@@ -104,19 +118,25 @@ function tnExchange(b) {
   const u = Object.keys(TN.agents).length ? TN.user : null;     // one test user; it can't recover signers, so any approved agent acts for them
   if (!u) return { status: 'err', response: 'User or API Wallet 0x0000 does not exist.' };
   const acct = tnAcct(u);
-  if (!acct.usdc) return { status: 'err', response: 'Must deposit before performing actions. User: ' + u };
-  if (a.type === 'updateLeverage') { const coin = TN.meta[a.asset][0]; acct.lev[coin] = a.leverage; return ok('default'); }
-  if (a.type === 'cancel') { const before = acct.orders.length; acct.orders = acct.orders.filter(o => !a.cancels.some(c => c.o === o.oid)); return ok('cancel', { statuses: [before > acct.orders.length ? 'success' : { error: 'Order was never placed, already canceled, or filled.' }] }); }
+  if (!acct.usdc && !tnAcct(u + '|xyz').usdc) return { status: 'err', response: 'Must deposit before performing actions. User: ' + u };
+  if (a.type === 'updateLeverage') {
+    const [coin] = tnCoin(a.asset), ac = tnAcct(acctKey(u, coin));
+    if (coin.includes(':') && a.isCross) return { status: 'err', response: 'Cross margin is not allowed for this asset.' };
+    ac.lev[coin] = a.leverage; ac.cross[coin] = a.isCross; return ok('default');
+  }
+  if (a.type === 'cancel') { const ac = tnAcct(acctKey(u, tnCoin(a.cancels[0].a)[0])), before = ac.orders.length; ac.orders = ac.orders.filter(o => !a.cancels.some(c => c.o === o.oid)); return ok('cancel', { statuses: [before > ac.orders.length ? 'success' : { error: 'Order was never placed, already canceled, or filled.' }] });
+  }
   if (a.type === 'order') {
     const statuses = a.orders.map(o => {
-      const [coin, szDec] = TN.meta[o.a], sz = +o.s, lim = +o.p, mid = tnMid(coin), tif = o.t.limit.tif;
+      const [coin, szDec] = tnCoin(o.a), sz = +o.s, lim = +o.p, mid = tnMid(coin), tif = o.t.limit.tif, ac = tnAcct(acctKey(u, coin));
       if (sz * mid < 10) return { error: 'Order must have minimum value of $10.' };
+      if (!o.r && sz * mid / (ac.lev[coin] || 20) > ac.usdc) return { error: 'Insufficient margin to place order. asset=' + o.a };
       if (a.builder && (TN.builderFee[u + a.builder.b.toLowerCase()] || 0) < a.builder.f) return { error: 'Builder fee has not been approved.' };
       const crosses = o.b ? lim >= mid : lim <= mid;
       if (crosses && tif !== 'Alo') { tnFill(u, coin, o.b, sz, mid, a.builder); return { filled: { totalSz: o.s, avgPx: String(mid), oid: TN.oid++ } }; }
       if (tif === 'Ioc') return { error: 'Order could not immediately match against any resting orders.' };
       if (tif === 'Alo' && crosses) return { error: 'Post only order would have immediately matched.' };
-      const oid = TN.oid++; acct.orders.push({ coin, side: o.b ? 'B' : 'A', limitPx: o.p, sz: o.s, oid, timestamp: Date.now(), origSz: o.s });
+      const oid = TN.oid++; ac.orders.push({ coin, side: o.b ? 'B' : 'A', limitPx: o.p, sz: o.s, oid, timestamp: Date.now(), origSz: o.s });
       return { resting: { oid } };
     });
     return ok('order', { statuses });
@@ -255,8 +275,8 @@ http.createServer((req, res) => {
     }
     if (u.pathname === '/tn/info') return send(tnInfo(JSON.parse(body)));
     if (u.pathname === '/tn/exchange') return send(tnExchange(JSON.parse(body)));
-    if (u.pathname === '/tn/fund') { TN.user = u.searchParams.get('user').toLowerCase(); tnAcct(TN.user).usdc += +(u.searchParams.get('amount') || 1000); return send({ ok: true }); }
-    if (u.pathname === '/tn/log') return send({ log: TN.log, agents: TN.agents, builderFee: TN.builderFee, accounts: TN.accounts });
+    if (u.pathname === '/tn/fund') { TN.user = u.searchParams.get('user').toLowerCase(); const d = u.searchParams.get('dex'); tnAcct(TN.user + (d ? '|' + d : '')).usdc += +(u.searchParams.get('amount') || 1000); return send({ ok: true }); }
+    if (u.pathname === '/tn/log') return send({ log: TN.log, info: TN.infoLog || [], agents: TN.agents, builderFee: TN.builderFee, accounts: TN.accounts });
     if (u.pathname === '/jwks') { res.writeHead(200, { ...cors, 'cache-control': 'public, max-age=60' }); return res.end(JSON.stringify({ keys: [jwk] })); }
     if (u.pathname === '/token') {
       const q = Object.fromEntries(u.searchParams);

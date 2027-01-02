@@ -139,8 +139,13 @@ dialog::backdrop{background:rgba(5,8,12,.65)}
   <div class="card" style="margin-top:16px"><h2>Settings</h2>
     <label class="switch-row"><input type="checkbox" id="setOverCap"><span><b>Leverage above Hyperliquid's limits</b>
       <small>On: every market goes up to <span id="maxLevTxt">1000</span>x. Off: each market's Hyperliquid limit (40x on BTC, less on most coins). Positions already open keep their leverage either way; only new orders are affected.</small></span></label>
-    <label class="switch-row"><input type="checkbox" id="setLive"><span><b>Live trading on Hyperliquid's testnet</b>
-      <small>On: traders see a Paper / Live switch and can trade with their own wallet on Hyperliquid's test network, with test money that has no value. Off: paper trading only. Real-money trading can't be turned on here: it needs a code change and legal advice first.</small></span></label>
+    <div class="switch-row" style="display:block"><b>Live trading (Aureous as a Hyperliquid frontend)</b>
+      <div class="live-pick" id="setLive" role="radiogroup" style="display:flex;gap:6px;margin:8px 0 6px">
+        <button class="btn sm" type="button" data-live="off">Off</button>
+        <button class="btn sm" type="button" data-live="testnet">Testnet (test money)</button>
+        <button class="btn sm" type="button" data-live="mainnet">Mainnet (real money)</button>
+      </div>
+      <small class="muted" style="display:block;line-height:1.5">Off: paper trading only. Testnet: traders can try live trading with test money that has no value. Mainnet: traders trade on Hyperliquid with their own wallet and their own money, and every order carries your builder fee below. Aureous never holds anyone's money or keys. Visitors from the US, Ontario and sanctioned countries never see live trading, because Hyperliquid refuses them.</small></div>
     <div class="set-fields">
       <label><span>Builder address <small>(your Hyperliquid account that collects the Aureous fee; it needs 100 USDC in it)</small></span>
         <input id="setBuilder" placeholder="0x…" spellcheck="false" autocomplete="off"></label>
@@ -219,7 +224,7 @@ function render(){
   $("#badges").innerHTML = TIERS.map(tr => `<div class="li"><span>${badge(tr.id)} ${tr.name}</span><span>$${num(tr.at)}</span><span>${num(data.badges[tr.id] || 0)}</span></div>`).join("");
   if (data.settings) {
     $("#setOverCap").checked = !!data.settings.over_cap; $("#maxLevTxt").textContent = data.settings.max_leverage || 1000;
-    $("#setLive").checked = data.settings.live === "testnet";
+    document.querySelectorAll("#setLive [data-live]").forEach(b => { const on = b.dataset.live === (data.settings.live || "off"); b.classList.toggle("primary", on); b.classList.toggle("danger", on && b.dataset.live === "mainnet"); b.setAttribute("aria-checked", String(on)); });
     if (document.activeElement !== $("#setBuilder")) $("#setBuilder").value = data.settings.builder || "";
     if (document.activeElement !== $("#setFee")) $("#setFee").value = data.settings.builder_fee != null ? String(data.settings.builder_fee / 1000) : "";
   }
@@ -281,10 +286,12 @@ $("#setOverCap").addEventListener("change", async e => {
   try { const r = await call("/api/admin/settings", {over_cap: on}); toast(r.messages[0]); await load(); }
   catch (err) { toast(err.message); e.target.checked = !on; }
 });
-$("#setLive").addEventListener("change", async e => {
-  const on = e.target.checked;
-  try { const r = await call("/api/admin/settings", {live: on ? "testnet" : "off"}); toast(r.messages[0]); await load(); }
-  catch (err) { toast(err.message); e.target.checked = !on; }
+$("#setLive").addEventListener("click", async e => {
+  const b = e.target.closest("[data-live]"); if (!b) return;
+  const live = b.dataset.live;
+  if (live === "mainnet" && !confirm("Turn on real-money trading for everyone?\n\nTraders will place real orders on Hyperliquid with their own money through Aureous, and you'll earn the builder fee on each one. Make sure the builder address has at least 100 USDC on Hyperliquid first, or orders will be refused.")) return;
+  try { const r = await call("/api/admin/settings", {live}); toast(r.messages[0]); await load(); }
+  catch (err) { toast(err.message); }
 });
 $("#saveBuilder").addEventListener("click", async () => {
   const fee = parseFloat($("#setFee").value || "0");

@@ -23,6 +23,7 @@
 //
 // Every request except the leaderboard needs "Authorization: Bearer <Firebase ID token>".
 import {verifyIdToken, AuthError} from "./firebase-auth.js";
+import {hideLive} from "./live-regions.js";
 export {Exchange} from "./exchange.js";
 
 const MAX_BODY = 4096;
@@ -43,7 +44,12 @@ export default {
     const cors = corsHeaders(req, env);
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, {status: cors["Access-Control-Allow-Origin"] ? 204 : 403, headers: cors});
-    const reply = r => json(r.ok === false ? {ok: false, error: r.error, code: r.code, state: r.state, events: r.events} : r, r.ok === false ? r.status || 500 : 200, cors);
+    // where the visitor is (Cloudflare), to hide live trading where Hyperliquid refuses it; tests can pretend with ?country=
+    const cf = req.cf || {}, fake = env.TEST_HOOKS === "1" ? new URL(req.url).searchParams.get("country") : null;
+    // (local test servers get a made-up US location from wrangler, so there only ?country counts)
+    const where = fake ? {country: fake.split("-")[0], region: fake.split("-")[1]} : env.TEST_HOOKS === "1" ? {} : {country: cf.country, region: cf.regionCode};
+    const isAdmin = new URL(req.url).pathname.startsWith("/api/admin/");
+    const reply = r => json(r.ok === false ? {ok: false, error: r.error, code: r.code, state: r.state, events: r.events} : isAdmin ? r : hideLive(r, where), r.ok === false ? r.status || 500 : 200, cors);
     const readBody = async () => {
       const t = await req.text();
       if (t.length > MAX_BODY) return null;

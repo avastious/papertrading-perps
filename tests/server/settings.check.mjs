@@ -41,14 +41,17 @@ ok(r.status === 200 && !r.j.state.positions.BTC, 'and it can still be closed');
 r = await call('/api/admin/settings', owner, { over_cap: true });
 ok(r.j.over_cap === true && (await call('/api/leverage', ann, { coin: 'ETH', leverage: 1000 })).status === 200, 'back on: 1000x allowed again');
 
-// live trading (Hyperliquid testnet): off by default, owner-only, testnet only, builder address and fee checked
+// live trading (Aureous as a Hyperliquid frontend): off by default, owner-only, off/testnet/mainnet, builder address and fee checked
 c = (await call('/api/config')).j;
-ok(c.live === 'off' || c.live === 'testnet', 'config reports live trading', c.live);
+ok(['off', 'testnet', 'mainnet'].includes(c.live), 'config reports live trading', c.live);
 await call('/api/admin/settings', owner, { live: 'off', builder: '', builder_fee: 50 });
 ok((await call('/api/config')).j.live === 'off', 'live trading off');
 ok((await call('/api/admin/settings', ann, { live: 'testnet' })).status === 403, 'only the owner can turn live trading on');
+r = await call('/api/admin/settings', owner, { live: 'realmoney' });
+ok(r.status === 400 && /mainnet/.test(r.j.error), 'only off, testnet or mainnet can be picked', r.j.error);
 r = await call('/api/admin/settings', owner, { live: 'mainnet' });
-ok(r.status === 400 && /testnet/.test(r.j.error), 'real-money mainnet cannot be switched on from admin', r.j.error);
+ok(r.status === 200 && r.j.live === 'mainnet' && /real money/.test(r.j.messages[0]), 'owner can turn on real-money trading on mainnet', r.j.messages && r.j.messages[0]);
+ok((await (await fetch(API + '/api/config?country=US')).json()).live === 'blocked', 'visitors from the US never get live trading');
 r = await call('/api/admin/settings', owner, { live: 'testnet' });
 ok(r.status === 200 && r.j.live === 'testnet', 'owner turns on live trading on testnet', r.j.messages && r.j.messages[0]);
 r = await call('/api/admin/settings', owner, { builder: 'not-an-address' });

@@ -364,6 +364,7 @@ node tests/server/admin.check.mjs        # owner-only dashboard (start wrangler 
 node tests/server/clans.check.mjs        # clans: create, invite, join, leader rules, rankings, moderation
 node tests/server/settings.check.mjs     # the owner's leverage switch
 node tests/server/markets.check.mjs      # builder markets (xyz:XYZ100)
+NET=mainnet node tests/server/live.browser.cjs   # the same as the real-money setting (Mainnet signatures, labels, confirmations)
 node tests/server/live.browser.cjs       # live trading end to end with a test wallet (Playwright; site on 8400), then:
 python3 tests/server/live_signatures.py /tmp/live-log.json <wallet>   # every signature recovers to the right signer (pip install hyperliquid-python-sdk)
 node tests/server/calls.check.mjs        # public calls: posting rules, live result, votes, closing, removal
